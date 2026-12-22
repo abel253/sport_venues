@@ -1,11 +1,19 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useSmasher } from '~/composables/useSmasher'
 
 useSeoMeta({
   title: 'Contact Us | ComboLojoSPORT',
   description: 'Contact ComboLojoSPORT for venue booking support, questions and feedback.'
 })
+
+const config = useRuntimeConfig()
+const smasher = useSmasher()
+
+const apiBase = String(
+  config.public.apiBase || 'https://combolojo.etsgood.com/api'
+).replace(/\/+$/, '')
 
 const form = ref({
   fullName: '',
@@ -38,7 +46,9 @@ function handleFile(event: Event) {
   if (!file) return
 
   if (file.size > 5 * 1024 * 1024) {
-    errorMessage.value = 'File size must be less than 5 MB.'
+    const msg = 'File size must be less than 5 MB.'
+    errorMessage.value = msg
+    smasher.error(msg)
     target.value = ''
     return
   }
@@ -54,7 +64,9 @@ async function sendMessage() {
       !form.value.email.trim() ||
       !form.value.subject ||
       !form.value.message.trim()) {
-    errorMessage.value = 'Please complete all required fields.'
+    const msg = 'Please complete all required fields.'
+    errorMessage.value = msg
+    smasher.error(msg)
     return
   }
 
@@ -63,21 +75,27 @@ async function sendMessage() {
   try {
     const data = new FormData()
 
-    data.append('fullName', form.value.fullName)
-    data.append('email', form.value.email)
+    data.append('full_name', form.value.fullName.trim())
+    data.append('email', form.value.email.trim())
     data.append('subject', form.value.subject)
-    data.append('message', form.value.message)
+    data.append('message', form.value.message.trim())
 
     if (attachment.value) {
       data.append('attachment', attachment.value)
     }
 
-    await $fetch('/api/contact', {
+    const res: any = await $fetch(`${apiBase}/contact`, {
       method: 'POST',
+      headers: { Accept: 'application/json' },
       body: data
     })
 
-    successMessage.value = 'Your message has been submitted successfully. We will contact you soon.'
+    const msg =
+      res?.message ||
+      'Your message has been submitted successfully. We will contact you soon.'
+
+    successMessage.value = msg
+    smasher.success(msg)
 
     form.value = {
       fullName: '',
@@ -92,9 +110,12 @@ async function sendMessage() {
     if (fileInput) fileInput.value = ''
 
   } catch (error: any) {
-    errorMessage.value =
+    const msg =
       error?.data?.message ||
+      error?.message ||
       'Unable to send your message. Please try again later.'
+    errorMessage.value = msg
+    smasher.error(msg)
   } finally {
     isSubmitting.value = false
   }

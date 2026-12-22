@@ -365,25 +365,74 @@
                 Account
               </p>
               <nav class="space-y-1">
-                <NuxtLink
-                  v-for="item in filteredAccountItems"
-                  :key="item.path"
-                  :to="item.path"
-                  @click="handleSidebarNavigation"
-                  class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[12px] font-bold transition"
-                  :class="
-                    isLinkActive(item.path)
-                      ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/20'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-emerald-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-400'
-                  "
-                >
-                  <Icon
-                    :name="item.icon"
-                    class="h-[17px] w-[17px] shrink-0"
-                    :class="isLinkActive(item.path) ? 'text-white' : 'text-slate-400 group-hover:text-emerald-500'"
-                  />
-                  <span class="truncate">{{ item.label }}</span>
-                </NuxtLink>
+                <template v-for="item in filteredAccountItems" :key="item.path">
+                  <div v-if="item.path === '/admin/settings'">
+                    <button
+                      type="button"
+                      class="group flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[12px] font-bold transition"
+                      :class="
+                        isLinkActive(item.path)
+                          ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/20'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-emerald-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-400'
+                      "
+                      :aria-expanded="settingsOpen"
+                      @click="settingsOpen = !settingsOpen"
+                    >
+                      <span class="flex min-w-0 items-center gap-3">
+                        <Icon
+                          :name="item.icon"
+                          class="h-[17px] w-[17px] shrink-0"
+                          :class="isLinkActive(item.path) ? 'text-white' : 'text-slate-400 group-hover:text-emerald-500'"
+                        />
+                        <span class="truncate">{{ item.label }}</span>
+                      </span>
+                      <Icon
+                        name="lucide:chevron-down"
+                        class="h-4 w-4 shrink-0 transition-transform duration-200"
+                        :class="[
+                          settingsOpen ? 'rotate-180' : '',
+                          isLinkActive(item.path) ? 'text-white' : 'text-slate-400 group-hover:text-emerald-500',
+                        ]"
+                      />
+                    </button>
+
+                    <ul v-if="settingsOpen" class="mt-1 space-y-1 pl-7 text-[12px]">
+                      <li v-for="sub in settingItems" :key="sub.tab">
+                        <NuxtLink
+                          :to="{ path: '/admin/settings', query: { tab: sub.tab } }"
+                          class="block rounded-lg px-3 py-1.5 font-semibold transition"
+                          :class="
+                            isSettingTabActive(sub.tab)
+                              ? 'bg-emerald-50 font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
+                              : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-emerald-400'
+                          "
+                          @click="handleSidebarNavigation"
+                        >
+                          {{ sub.label }}
+                        </NuxtLink>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <NuxtLink
+                    v-else
+                    :to="item.path"
+                    @click="handleSidebarNavigation"
+                    class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[12px] font-bold transition"
+                    :class="
+                      isLinkActive(item.path)
+                        ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/20'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-emerald-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-400'
+                    "
+                  >
+                    <Icon
+                      :name="item.icon"
+                      class="h-[17px] w-[17px] shrink-0"
+                      :class="isLinkActive(item.path) ? 'text-white' : 'text-slate-400 group-hover:text-emerald-500'"
+                    />
+                    <span class="truncate">{{ item.label }}</span>
+                  </NuxtLink>
+                </template>
               </nav>
             </div>
 
@@ -432,7 +481,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
@@ -495,11 +544,19 @@ const overviewItems = [
   { path: '/admin/approvals',    label: 'Approvals',  icon: 'lucide:check-circle', badge: '5' },
 ]
 
-const managementItems = [
-  { path: '/admin/bookings',  label: 'Bookings', icon: 'lucide:calendar-check' },
-  { path: '/admin/partners',  label: 'Partners', icon: 'lucide:handshake' },
-  { path: '/admin/users',     label: 'Users',    icon: 'lucide:users' },
-]
+const unreadMessagesCount = useState<number>('admin-unread-messages', () => 0)
+
+const managementItems = computed(() => [
+  { path: '/admin/bookings',  label: 'Bookings',      icon: 'lucide:calendar-check' },
+  { path: '/admin/partners',  label: 'Partners',      icon: 'lucide:handshake' },
+  { path: '/admin/users',     label: 'Users',         icon: 'lucide:users' },
+  {
+    path: '/admin/messages',
+    label: 'Contact Inbox',
+    icon: 'lucide:mail',
+    badge: unreadMessagesCount.value > 0 ? String(unreadMessagesCount.value) : undefined,
+  },
+])
 
 const financeItems = [
   { path: '/admin/payouts',  label: 'Payouts & Wallet', icon: 'lucide:wallet-cards' },
@@ -510,6 +567,30 @@ const accountItems = [
   { path: '/admin/profile',  label: 'Profile Settings', icon: 'lucide:user-cog' },
   { path: '/admin/settings', label: 'Settings',         icon: 'lucide:settings' },
 ]
+
+const settingsOpen = ref(route.path.startsWith('/admin/settings'))
+
+const settingItems = [
+  { label: 'General',       tab: 'general' },
+  { label: 'Notifications', tab: 'notifications' },
+  { label: 'Security',      tab: 'security' },
+  { label: 'Payments',      tab: 'payments' },
+]
+
+const isSettingTabActive = (tab: string) => {
+  if (!route.path.startsWith('/admin/settings')) return false
+  const currentTab = typeof route.query.tab === 'string' && route.query.tab ? route.query.tab : 'general'
+  return currentTab === tab
+}
+
+watch(
+  () => route.path,
+  (path) => {
+    if (path.startsWith('/admin/settings')) {
+      settingsOpen.value = true
+    }
+  }
+)
 
 /* =========================================================
    SEARCH
@@ -524,9 +605,24 @@ const filterItems = (items: typeof overviewItems) => {
 }
 
 const filteredOverviewItems   = computed(() => filterItems(overviewItems))
-const filteredManagementItems = computed(() => filterItems(managementItems))
+const filteredManagementItems = computed(() => filterItems(managementItems.value))
 const filteredFinanceItems    = computed(() => filterItems(financeItems))
-const filteredAccountItems    = computed(() => filterItems(accountItems))
+const filteredAccountItems = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  if (!query) return accountItems
+  return accountItems.filter((item) => {
+    if (
+      item.label.toLowerCase().includes(query) ||
+      item.path.toLowerCase().includes(query)
+    ) {
+      return true
+    }
+    return (
+      item.path === '/admin/settings' &&
+      settingItems.some((sub) => sub.label.toLowerCase().includes(query))
+    )
+  })
+})
 
 const hasNoSearchResults = computed(() => {
   if (!searchQuery.value.trim()) return false
@@ -597,11 +693,36 @@ const handleLogout = async () => {
 /* =========================================================
    LIFECYCLE
 ========================================================= */
+const fetchUnreadMessagesCount = async () => {
+  if (!authStore.token) return
+  try {
+    const apiRoot = `${apiBase.value}/api`
+    const res: any = await $fetch(`${apiRoot}/admin/contact-messages`, {
+      query: { status: 'unread', per_page: 1 },
+      headers: {
+        Authorization: `Bearer ${authStore.token}`,
+        Accept: 'application/json',
+      },
+    })
+    const unread =
+      res?.unread_count ??
+      res?.data?.unread_count ??
+      res?.meta?.unread_count ??
+      (Array.isArray(res?.data) ? res.data.filter((m: any) => m.status === 'unread').length : null)
+    if (typeof unread === 'number') {
+      unreadMessagesCount.value = unread
+    }
+  } catch {
+    // Ignore when endpoint is not deployed yet
+  }
+}
+
 onMounted(() => {
   authStore.init()
   if (authStore.token && authStore.fetchUser) {
     authStore.fetchUser().catch(() => {})
   }
+  fetchUnreadMessagesCount()
   document.addEventListener('click', handleClickOutside)
 })
 

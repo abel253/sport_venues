@@ -49,24 +49,6 @@
         </div>
       </Transition>
 
-      <!-- ═══════ TABS ═══════ -->
-      <div class="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
-        <button
-          v-for="tab in tabs"
-          :key="tab.value"
-          @click="activeTab = tab.value"
-          :class="[
-            'flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-bold transition-all',
-            activeTab === tab.value
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/30'
-              : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
-          ]"
-        >
-          <component :is="tab.icon" :size="15" />
-          {{ tab.label }}
-        </button>
-      </div>
-
       <!-- ═══════════════════════════════════════════
            GENERAL TAB
            ═══════════════════════════════════════════ -->
@@ -482,7 +464,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import {
   Save, Shield, Bell, Globe, CreditCard, Loader2, CheckCircle, AlertCircle,
   KeyRound, SlidersHorizontal, AlertTriangle, RefreshCw, Download,
@@ -545,24 +527,34 @@ const ToggleRow = defineComponent({
    ═══════════════════════════════════════════ */
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
+const route = useRoute()
 
 const saving = ref(false)
 const loading = ref(false)
 
-const activeTab = ref<'general' | 'notifications' | 'security' | 'payments' | 'advanced'>('general')
+type SettingsTab = 'general' | 'notifications' | 'security' | 'payments' | 'advanced'
+const validTabs: SettingsTab[] = ['general', 'notifications', 'security', 'payments', 'advanced']
+
+const resolveTabFromQuery = (tabQuery: unknown): SettingsTab => {
+  if (typeof tabQuery === 'string' && validTabs.includes(tabQuery as SettingsTab)) {
+    return tabQuery as SettingsTab
+  }
+  return 'general'
+}
+
+const activeTab = ref<SettingsTab>(resolveTabFromQuery(route.query.tab))
+
+watch(
+  () => route.query.tab,
+  (tab) => {
+    activeTab.value = resolveTabFromQuery(tab)
+  }
+)
 
 const status = reactive({
   text: '',
   isError: false,
 })
-
-const tabs = [
-  { label: 'General',       value: 'general',       icon: Globe              },
-  { label: 'Notifications', value: 'notifications', icon: Bell               },
-  { label: 'Security',      value: 'security',      icon: Shield             },
-  { label: 'Payments',      value: 'payments',      icon: CreditCard         },
-  { label: 'Advanced',      value: 'advanced',      icon: SlidersHorizontal  },
-]
 
 const settings = reactive({
   // General

@@ -100,18 +100,39 @@ const heroImages = [
   venue7Image
 ]
 
+const HERO_VIDEO_DURATION_MS = 6000
+
 const heroVideos = [
+  // Football
   'https://videos.pexels.com/video-files/15448985/15448985-hd_1920_1080_60fps.mp4',
-  'https://videos.pexels.com/video-files/33088228/14104182_1920_1080_50fps.mp4'
+  // Volleyball
+  'https://videos.pexels.com/video-files/5198153/5198153-hd.mp4',
+  // Basketball
+  'https://videos.pexels.com/video-files/7179290/7179290-hd_1920_1080_25fps.mp4',
 ]
 
 const currentHeroVideoIndex = ref(0)
+const currentHeroVideo = computed(
+  () => heroVideos[currentHeroVideoIndex.value] ?? heroVideos[0]!
+)
 const isHeroVideoPlaying = ref(false)
+let heroVideoTimer: ReturnType<typeof setTimeout> | null = null
+
+function scheduleNextHeroVideo() {
+  if (heroVideoTimer) {
+    clearTimeout(heroVideoTimer)
+    heroVideoTimer = null
+  }
+  heroVideoTimer = setTimeout(() => {
+    advanceHeroVideo()
+  }, HERO_VIDEO_DURATION_MS)
+}
 
 function advanceHeroVideo() {
   isHeroVideoPlaying.value = false
   currentHeroVideoIndex.value =
     (currentHeroVideoIndex.value + 1) % heroVideos.length
+  scheduleNextHeroVideo()
 }
 
 onMounted(() => {
@@ -119,6 +140,8 @@ onMounted(() => {
     currentHeroIndex.value =
       (currentHeroIndex.value + 1) % heroImages.length
   }, 4500)
+
+  scheduleNextHeroVideo()
 
   const sections = homePage.value?.querySelectorAll<HTMLElement>('[data-scroll-reveal]')
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -139,6 +162,11 @@ onBeforeUnmount(() => {
   if (heroTimer) {
     clearInterval(heroTimer)
     heroTimer = null
+  }
+
+  if (heroVideoTimer) {
+    clearTimeout(heroVideoTimer)
+    heroVideoTimer = null
   }
 
   sectionObserver?.disconnect()
@@ -463,7 +491,7 @@ function toggleFaq(index: number) {
 
         <video
           :key="currentHeroVideoIndex"
-          :src="heroVideos[currentHeroVideoIndex]"
+          :src="currentHeroVideo"
           :poster="heroImages[currentHeroIndex]"
           class="hero-video"
           :class="{ 'hero-video-active': isHeroVideoPlaying }"
@@ -474,6 +502,7 @@ function toggleFaq(index: number) {
           aria-hidden="true"
           @playing="isHeroVideoPlaying = true"
           @ended="advanceHeroVideo"
+          @error="advanceHeroVideo"
         ></video>
 
         <div

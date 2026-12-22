@@ -241,6 +241,48 @@ export const useAuthStore = defineStore('auth', {
     },
 
     /* ═══════════════════════════════════════════
+       FORGOT & RESET PASSWORD
+       ═══════════════════════════════════════════ */
+    async forgotPassword(payload: { email: string }) {
+      try {
+        const res: any = await $fetch(
+          this.getApiUrl('/auth/forgot-password'),
+          {
+            method: 'POST',
+            body: payload,
+            timeout: 30000,
+            headers: { Accept: 'application/json' },
+          },
+        )
+        return res
+      } catch (error: any) {
+        throw error.data || { message: error?.message || 'Unable to send reset link. Please try again.' }
+      }
+    },
+
+    async resetPassword(payload: {
+      email: string
+      otp: string
+      password: string
+      password_confirmation: string
+    }) {
+      try {
+        const res: any = await $fetch(
+          this.getApiUrl('/auth/reset-password'),
+          {
+            method: 'POST',
+            body: payload,
+            timeout: 30000,
+            headers: { Accept: 'application/json' },
+          },
+        )
+        return res
+      } catch (error: any) {
+        throw error.data || { message: error?.message || 'Unable to reset password. Please try again.' }
+      }
+    },
+
+    /* ═══════════════════════════════════════════
        FETCH USER
        ═══════════════════════════════════════════ */
     async fetchUser() {

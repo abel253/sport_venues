@@ -6,7 +6,7 @@ useSeoMeta({
 })
 
 // Replace these with your actual published application links.
-const androidDownloadUrl = '/downloads/combolojosport.apk'
+const androidDownloadUrl = 'https://combolojo.etsgood.com/combolojo.apk'
 const iosDownloadUrl = 'https://apps.apple.com/'
 
 const navLinks = [
@@ -262,21 +262,7 @@ const sports = [
       </NuxtLink>
     </section>
 
-    <!-- FOOTER -->
-    <footer class="footer">
-      <div class="footer-brand">
-        COMBOLOJO <span>SPORT</span>
-        <small>Venue Booking Platform</small>
-      </div>
 
-      <p>© 2026 ComboLojoSPORT. All rights reserved.</p>
-
-      <div class="footer-links">
-        <NuxtLink to="/privacy-policy">Privacy</NuxtLink>
-        <NuxtLink to="/terms">Terms</NuxtLink>
-        <NuxtLink to="/contact">Contact</NuxtLink>
-      </div>
-    </footer>
 
   </main>
 </template>

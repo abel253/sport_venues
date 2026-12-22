@@ -1,12 +1,11 @@
-```vue
 <template>
   <nav
+    v-if="!isAuthRoute"
     ref="navRef"
-    class="top-0 left-0 right-0 z-[100] w-full font-['Noto_Sans_Ethiopic',sans-serif]"
+    class="fixed top-0 left-0 right-0 z-[100] w-full font-['Noto_Sans_Ethiopic',sans-serif]"
     :class="navClass"
-    :data-navbar-theme="navbarTheme"
   >
-    <!-- TOP BAR: collapses when the page is scrolled -->
+    <!-- TOP BAR: Yellow Gradient (collapses on scroll) -->
     <div
       v-if="!props.overlay"
       class="overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out"
@@ -15,36 +14,31 @@
       :inert="isScrolled"
     >
       <div class="bg-gradient-to-r from-[#FCE58A] via-[#F7B731] to-[#F59E0B] text-white shadow-[0_1px_0_rgba(15,23,42,0.06)]">
-        <div class="mx-auto flex min-h-8 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <div class="flex min-w-0 items-center gap-3 text-xs sm:text-sm">
-           
-              <i class="text-black/85">Developed by internship students</i>
-            
+        <div class="mx-auto flex min-h-8 max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div class="flex min-w-0 items-center gap-3 text-xs">
+            <i class="text-black/85 truncate">Developed by internship students</i>
 
             <a
               href="tel:+251911000000"
-              class="hidden items-center gap-2 text-[#0F172A]/85 transition duration-200 hover:text-[#0F172A] md:inline-flex"
+              class="hidden items-center gap-1.5 text-[#0F172A]/85 transition duration-200 hover:text-[#0F172A] md:inline-flex whitespace-nowrap"
             >
-              <Icon name="lucide:phone" class="h-4 w-4" />
+              <Icon name="lucide:phone" class="h-3.5 w-3.5 shrink-0" />
               +251 945 800 348/941 424 529
             </a>
-
           </div>
 
           <NuxtLink
             to="/download-app"
-            class="hidden min-w-0 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-center text-[11px] font-semibold text-white transition-all duration-200 hover:bg-white/15 hover:shadow-sm sm:inline-flex"
+            class="hidden min-w-0 items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-0.5 text-center text-[11px] font-semibold text-white transition-all duration-200 hover:bg-white/25 hover:shadow-sm sm:inline-flex"
           >
+            <Icon name="lucide:smartphone" class="h-3.5 w-3.5 shrink-0" />
             <span class="truncate">Discover sports venues across Ethiopia!</span>
-            <span class="hidden rounded-full bg-[#0F172A]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white md:inline-block">
+            <span class="hidden rounded-full bg-[#0F172A]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white md:inline-block">
               Download App
             </span>
           </NuxtLink>
 
-          <div class="flex shrink-0 items-center gap-2 sm:gap-3">
-            <span class="hidden text-xs text-white/85 sm:inline">
-            </span>
-
+          <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <a
               v-for="social in topBarSocialLinks"
               :key="social.label"
@@ -53,129 +47,118 @@
               :title="social.label"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex h-7 w-7 items-center justify-center rounded-md text-white/90 transition-all duration-200 hover:bg-white/15 hover:text-white hover:shadow-sm"
+              class="flex h-6 w-6 items-center justify-center rounded-md text-white/90 transition-all duration-200 hover:bg-white/20 hover:text-white"
             >
-              <Icon :name="social.icon" class="w-4 h-4" />
+              <Icon :name="social.icon" class="w-3.5 h-3.5" />
             </a>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MAIN NAVBAR -->
-    <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-      <div class="flex h-14 items-center justify-between gap-3 lg:h-16">
-
-        <!-- LOGO -->
+    <!-- MAIN NAVBAR (LOGO    [GAP]    NAV LINKS | RIGHT ACTIONS) -->
+    <div class="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
+      <div class="flex h-16 items-center lg:h-[68px]">
+        <!-- LEFT: LOGO -->
         <NuxtLink
           to="/"
-          class="flex items-center flex-shrink-0 group"
+          class="inline-flex items-center gap-2.5 flex-shrink-0 group"
           aria-label="CombolojoSPORT Home"
         >
-          <div class="flex items-center gap-2">
-            <div
-              class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg
-                     overflow-hidden flex items-center justify-center
-                     flex-shrink-0"
-              :class="props.overlay ? 'bg-transparent' : 'bg-slate-100 border border-slate-200'"
-            >
-              <img
-               src="~/assets/images/venue.jpg"
-                alt="CombolojoSPORT Logo"
-                class="w-full h-full object-cover"
-              />
-            </div>
+          <div
+            class="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105"
+            :class="isOnHero ? 'bg-transparent ring-1 ring-white/25' : 'bg-emerald-50 border border-emerald-200/80'"
+          >
+            <img
+              src="~/assets/images/venue.jpg"
+              alt="CombolojoSPORT Logo"
+              class="w-full h-full object-cover"
+            />
+          </div>
 
-            <div class="flex flex-col">
-              <div class="flex items-center gap-1">
-                <span
-                  class="text-lg font-black tracking-tight transition-colors duration-300 sm:text-xl"
-                  :class="isOnHero || isDarkNavbar ? 'text-white' : 'text-slate-900'"
-                >
-                  COMBOLOJO
-                </span>
-                <span
-                  class="text-lg font-black transition-colors duration-300 sm:text-xl"
-                  :class="isOnHero || isDarkNavbar ? 'text-lime-400' : 'text-[#16A34A]'"
-                >
-                  SPORT
-                </span>
-              </div>
-              <span
-                class="mt-0.5 text-[9px] font-bold uppercase tracking-[0.2em] transition-colors duration-300"
-                :class="isOnHero || isDarkNavbar ? 'text-white/70' : 'text-slate-500'"
-              >
-              </span>
-            </div>
+          <div class="flex items-center gap-1 leading-none">
+            <span
+              class="text-base font-black tracking-tight transition-colors duration-300 sm:text-lg"
+              :class="isOnHero ? 'text-white' : 'text-slate-900'"
+            >
+              COMBOLOJO
+            </span>
+            <span
+              class="text-base font-black tracking-tight transition-colors duration-300 sm:text-lg"
+              :class="isOnHero ? 'text-lime-300' : 'text-[#16A34A]'"
+            >
+              SPORT
+            </span>
           </div>
         </NuxtLink>
 
-        <!-- DESKTOP NAVIGATION -->
-        <div class="hidden min-w-0 flex-1 items-center justify-center gap-0 lg:flex">
+        <!-- RIGHT-ALIGNED NAV LINKS (GAP BETWEEN LOGO & NAV LINKS) -->
+        <div class="hidden min-w-0 items-center gap-0.5 lg:ml-auto lg:flex xl:gap-1">
           <NuxtLink
             v-for="item in navItems"
             :key="item.path"
             :to="item.path"
-            class="relative px-2 py-2 text-[13px] font-semibold xl:px-3 xl:text-sm 2xl:px-4
-                   transition-all duration-200 whitespace-nowrap"
+            class="group inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12.5px] xl:px-2.5 xl:text-[13.5px] transition-all duration-200 whitespace-nowrap"
             :class="navLinkClass(item.path)"
           >
-            {{ item.label }}
-
-            <span
-              v-if="isActivePath(item.path) && !props.overlay"
-              class="absolute left-3 right-3 -bottom-[11px] h-[3px] rounded-full transition-colors duration-300"
-              :class="isDarkNavbar ? 'bg-lime-400' : 'bg-[#16A34A]'"
+            <Icon
+              :name="item.icon"
+              class="h-3.5 w-3.5 xl:h-4 xl:w-4 shrink-0 transition-transform duration-200 group-hover:scale-105"
             />
+            <span>{{ item.label }}</span>
           </NuxtLink>
         </div>
 
-        <!-- RIGHT ACTIONS -->
-        <div class="flex shrink-0 items-center gap-1.5">
+        <!-- VERTICAL DIVIDER BETWEEN NAV LINKS & ADD VENUE -->
+        <div
+          class="hidden lg:block h-5 w-px mx-2.5 xl:mx-3.5 shrink-0 transition-colors duration-300"
+          :class="isOnHero ? 'bg-white/20' : 'bg-slate-200'"
+          aria-hidden="true"
+        />
 
+        <!-- RIGHT ACTIONS (CLOSE TO NAV LINKS ON DESKTOP, RIGHT-PUSHED ON MOBILE) -->
+        <div class="ml-auto lg:ml-0 flex shrink-0 items-center gap-0.5 xl:gap-1">
           <!-- ADD VENUE -->
           <NuxtLink
             v-if="props.overlay ? !isAdmin : canAddVenue"
-            :to="
-              isLoggedIn
-                ? '/venues/create'
-                : '/auth?redirect=/venues/create'
-            "
-            class="items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-bold shadow-sm transition-all active:scale-95 xl:px-4 xl:py-2.5 xl:text-sm 2xl:px-5"
+            :to="isLoggedIn ? '/venues/create' : '/auth?redirect=/venues/create'"
+            class="items-center gap-1 rounded-lg px-1.5 py-2 text-[12.5px] xl:px-2 xl:text-[13.5px] font-semibold transition-all whitespace-nowrap"
             :class="[
-              props.overlay ? 'hidden lg:flex' : 'hidden md:flex',
-              isOnHero || isDarkNavbar
-                ? 'bg-lime-400 text-slate-950 hover:bg-lime-300'
-                : 'bg-[#16A34A] text-white hover:bg-[#15803D]'
+              props.overlay ? 'hidden lg:inline-flex' : 'hidden md:inline-flex',
+              isOnHero
+                ? 'text-lime-300 hover:bg-white/10 hover:text-white'
+                : 'text-[#15803D] hover:bg-emerald-50'
             ]"
           >
-            <Icon name="lucide:plus" class="w-4 h-4" />
-            Add Venue
+            <Icon name="lucide:plus" class="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
+            <span>Add Venue</span>
           </NuxtLink>
 
+          <!-- AUTH BUTTONS -->
           <div
             v-if="!isLoggedIn"
-            class="hidden lg:flex items-center gap-2"
+            class="hidden lg:flex items-center gap-1 xl:gap-1.5"
           >
             <NuxtLink
               to="/auth"
-              class="inline-flex items-center rounded-lg border px-2.5 py-2 text-xs font-bold transition-colors xl:px-4 xl:py-2.5 xl:text-sm"
+              class="inline-flex items-center gap-1 rounded-lg px-1.5 py-2 text-[12.5px] xl:px-2 xl:text-[13.5px] font-semibold transition-all whitespace-nowrap"
               :class="isOnHero
-                ? 'border-white/30 text-white hover:bg-white/10 hover:text-lime-300'
-                : isDarkNavbar
-                  ? 'border-white/30 text-white hover:bg-white/10 hover:text-lime-300'
-                  : 'border-slate-300 text-slate-700 hover:border-[#16A34A] hover:text-[#16A34A]'"
+                ? 'text-white/95 hover:bg-white/10 hover:text-lime-200'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'"
             >
-              Sign In
+              <Icon name="lucide:log-in" class="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
+              <span>Sign In</span>
             </NuxtLink>
+
             <NuxtLink
               to="/auth?mode=register"
-              class="inline-flex items-center rounded-lg px-2.5 py-2 text-xs font-bold transition-colors xl:px-4 xl:py-2.5 xl:text-sm"
-              :class="isOnHero || isDarkNavbar
+              class="inline-flex h-9 xl:h-10 items-center gap-1.5 rounded-full px-4 xl:px-5 text-[12.5px] xl:text-[13.5px] font-semibold shadow-sm transition-all active:scale-95 whitespace-nowrap"
+              :class="isOnHero
                 ? 'bg-lime-400 text-slate-950 hover:bg-lime-300'
-                : 'bg-[#16A34A] text-white hover:bg-[#15803D]'"
+                : 'bg-gradient-to-r from-[#16A34A] to-[#059669] text-white hover:from-[#15803D] hover:to-[#047857] shadow-emerald-600/20'"
             >
-              Register
+              <Icon name="lucide:user-plus" class="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
+              <span>Register</span>
             </NuxtLink>
           </div>
 
@@ -190,14 +173,11 @@
               @click="isDropdownOpen = !isDropdownOpen"
               :aria-expanded="isDropdownOpen"
               aria-label="Open user menu"
-              class="flex items-center gap-2 rounded-full p-1.5 transition-all"
-              :class="isDarkNavbar ? 'hover:bg-white/10' : 'hover:bg-slate-100'"
+              class="flex items-center gap-1.5 rounded-full p-1 pr-2 transition-all"
+              :class="isOnHero ? 'hover:bg-white/15' : 'hover:bg-emerald-50'"
             >
               <div
-                class="relative w-9 h-9 rounded-full overflow-hidden
-                       bg-gradient-to-br from-[#16A34A] to-emerald-600
-                       flex items-center justify-center
-                       ring-2 ring-white shadow-sm"
+                class="relative w-9 h-9 rounded-full overflow-hidden bg-gradient-to-br from-[#16A34A] to-[#059669] flex items-center justify-center ring-2 ring-emerald-100 shadow-sm"
               >
                 <img
                   v-if="userAvatar"
@@ -213,8 +193,11 @@
 
               <Icon
                 name="lucide:chevron-down"
-                class="hidden sm:block w-4 h-4 text-slate-500 transition-transform"
-                :class="{ 'rotate-180': isDropdownOpen }"
+                class="hidden sm:block w-3.5 h-3.5 transition-transform"
+                :class="[
+                  isOnHero ? 'text-white/90' : 'text-slate-500',
+                  { 'rotate-180': isDropdownOpen }
+                ]"
               />
             </button>
 
@@ -229,17 +212,13 @@
             >
               <div
                 v-if="isDropdownOpen"
-                class="absolute right-0 mt-3 w-64 bg-white
-                       border border-slate-200 rounded-xl
-                       shadow-xl p-2"
+                class="absolute right-0 mt-3 w-64 bg-white border border-slate-200 rounded-xl shadow-xl p-2"
               >
                 <!-- USER INFO -->
                 <div class="px-3 py-3 border-b border-slate-100 mb-1">
                   <div class="flex items-center gap-3">
                     <div
-                      class="w-10 h-10 rounded-full overflow-hidden
-                             bg-green-600 flex items-center justify-center
-                             flex-shrink-0"
+                      class="w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br from-[#16A34A] to-[#059669] flex items-center justify-center flex-shrink-0"
                     >
                       <img
                         v-if="userAvatar"
@@ -257,9 +236,7 @@
                       <p class="text-sm font-bold text-slate-900 truncate">
                         {{ userProfile?.name || 'User' }}
                       </p>
-                      <p
-                        class="text-xs text-[#16A34A] font-semibold capitalize truncate"
-                      >
+                      <p class="text-xs text-[#16A34A] font-semibold capitalize truncate">
                         {{ userProfile?.role || 'User' }}
                       </p>
                     </div>
@@ -271,24 +248,20 @@
                   v-if="dashboardLink !== '/'"
                   :to="dashboardLink"
                   @click="isDropdownOpen = false"
-                  class="flex items-center gap-3 px-3 py-2.5
-                         rounded-lg text-sm font-semibold text-slate-700
-                         hover:bg-green-50 hover:text-[#16A34A]"
+                  class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A]"
                 >
                   <Icon name="lucide:layout-dashboard" class="w-4 h-4" />
-                  {{ dashboardLabel }}
+                  <span>{{ dashboardLabel }}</span>
                 </NuxtLink>
 
                 <!-- PROFILE -->
                 <NuxtLink
                   :to="profileLink"
                   @click="isDropdownOpen = false"
-                  class="flex items-center gap-3 px-3 py-2.5
-                         rounded-lg text-sm font-semibold text-slate-700
-                         hover:bg-green-50 hover:text-[#16A34A]"
+                  class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A]"
                 >
                   <Icon name="lucide:user" class="w-4 h-4" />
-                  My Profile
+                  <span>My Profile</span>
                 </NuxtLink>
 
                 <div class="my-1 border-t border-slate-100" />
@@ -297,12 +270,10 @@
                 <button
                   type="button"
                   @click="handleLogout"
-                  class="w-full flex items-center gap-3 px-3 py-2.5
-                         rounded-lg text-sm font-semibold text-red-500
-                         hover:bg-red-50 text-left"
+                  class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-red-500 hover:bg-red-50 text-left"
                 >
                   <Icon name="lucide:log-out" class="w-4 h-4" />
-                  Sign Out
+                  <span>Sign Out</span>
                 </button>
               </div>
             </Transition>
@@ -315,19 +286,14 @@
             :aria-expanded="isOpen"
             aria-controls="mobile-navigation"
             :aria-label="isOpen ? 'Close menu' : 'Open menu'"
-            class="w-10 h-10 lg:hidden flex items-center justify-center rounded-lg transition"
+            class="w-9 h-9 lg:hidden flex items-center justify-center rounded-full transition"
             :class="isOnHero
-              ? 'bg-white/10 text-white hover:bg-white/20 hover:text-lime-400'
-              : isDarkNavbar
-                ? 'bg-white/10 text-white hover:bg-white/20 hover:text-lime-300'
-                : props.overlay
-                  ? 'bg-emerald-50 text-slate-700 hover:bg-emerald-100 hover:text-[#16A34A]'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+              ? 'bg-white/15 text-white hover:bg-white/25 hover:text-lime-200'
+              : 'bg-emerald-50 text-[#064E3B] hover:bg-emerald-100'"
           >
             <Icon
               :name="isOpen ? 'lucide:x' : 'lucide:menu'"
               class="w-5 h-5"
-              :class="isOnHero || isDarkNavbar ? 'text-white' : 'text-slate-700'"
             />
           </button>
         </div>
@@ -356,18 +322,12 @@
         <!-- ADD VENUE -->
         <NuxtLink
           v-if="props.overlay ? !isAdmin : canAddVenue"
-          :to="
-            isLoggedIn
-              ? '/venues/create'
-              : '/auth?redirect=/venues/create'
-          "
+          :to="isLoggedIn ? '/venues/create' : '/auth?redirect=/venues/create'"
           @click="isOpen = false"
-          class="flex items-center justify-center gap-2
-                 bg-[#16A34A] text-white py-3 rounded-lg
-                 font-bold mb-3"
+          class="flex items-center justify-center gap-2 bg-gradient-to-r from-[#16A34A] to-[#059669] text-white py-3 rounded-lg font-bold mb-3"
         >
           <Icon name="lucide:plus" class="w-5 h-5" />
-          Add Venue
+          <span>Add Venue</span>
         </NuxtLink>
 
         <!-- ADMIN PANEL -->
@@ -375,12 +335,10 @@
           v-if="isAdmin"
           to="/admin"
           @click="isOpen = false"
-          class="flex items-center justify-center gap-2
-                 bg-gradient-to-r from-violet-600 to-fuchsia-600
-                 text-white py-3 rounded-lg font-bold mb-3"
+          class="flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white py-3 rounded-lg font-bold mb-3"
         >
           <Icon name="lucide:shield-check" class="w-5 h-5" />
-          Admin Panel
+          <span>Admin Panel</span>
         </NuxtLink>
 
         <!-- PARTNER PANEL -->
@@ -388,12 +346,10 @@
           v-if="isPartner"
           to="/partner"
           @click="isOpen = false"
-          class="flex items-center justify-center gap-2
-                 bg-gradient-to-r from-blue-600 to-indigo-600
-                 text-white py-3 rounded-lg font-bold mb-3"
+          class="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-lg font-bold mb-3"
         >
           <Icon name="lucide:layout-dashboard" class="w-5 h-5" />
-          Partner Panel
+          <span>Partner Panel</span>
         </NuxtLink>
 
         <!-- NAVIGATION LINKS -->
@@ -403,18 +359,13 @@
             :key="item.path"
             :to="item.path"
             @click="isOpen = false"
-            class="flex items-center gap-3 px-4 py-3 rounded-lg
-                   text-sm font-semibold transition"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition"
             :class="isActivePath(item.path)
-              ? (props.overlay
-                ? (isOnHero ? 'bg-white/10 text-lime-300' : 'bg-emerald-50 text-[#16A34A]')
-                : 'bg-green-50 text-[#16A34A]')
-              : (props.overlay
-                ? (isOnHero ? 'text-white/90 hover:bg-white/10 hover:text-lime-400' : 'text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A]')
-                : 'text-slate-700 hover:bg-slate-50')"
+              ? (isOnHero ? 'bg-white/10 text-lime-300' : 'bg-emerald-50 text-[#15803D]')
+              : (isOnHero ? 'text-white/90 hover:bg-white/10 hover:text-lime-300' : 'text-slate-700 hover:bg-slate-50')"
           >
-            <Icon :name="item.icon" class="w-5 h-5" />
-            {{ item.label }}
+            <Icon :name="item.icon" class="w-5 h-5 shrink-0" />
+            <span>{{ item.label }}</span>
           </NuxtLink>
         </div>
 
@@ -422,26 +373,27 @@
         <div
           v-if="!isLoggedIn"
           class="mt-3 pt-3 border-t"
-          :class="props.overlay && isOnHero ? 'border-white/20' : 'border-slate-200'"
+          :class="isOnHero ? 'border-white/20' : 'border-slate-200'"
         >
           <NuxtLink
             to="/auth"
             @click="isOpen = false"
-            class="flex items-center justify-center rounded-lg border py-3 font-bold transition"
-            :class="props.overlay
-              ? (isOnHero
-                ? 'border-white/30 text-white hover:bg-white/10'
-                : 'border-slate-300 text-slate-700 hover:bg-emerald-50')
+            class="flex items-center justify-center gap-2 rounded-lg border py-3 font-bold transition"
+            :class="isOnHero
+              ? 'border-white/30 text-white hover:bg-white/10'
               : 'border-slate-300 text-slate-700 hover:bg-slate-50'"
           >
-            Sign In
+            <Icon name="lucide:log-in" class="w-4 h-4" />
+            <span>Sign In</span>
           </NuxtLink>
+
           <NuxtLink
             to="/auth?mode=register"
             @click="isOpen = false"
-            class="mt-2 flex items-center justify-center rounded-lg bg-[#16A34A] py-3 font-bold text-white transition hover:bg-[#15803D]"
+            class="mt-2 flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#16A34A] to-[#059669] py-3 font-bold text-white transition hover:from-[#15803D] hover:to-[#047857]"
           >
-            Register
+            <Icon name="lucide:user-plus" class="w-4 h-4" />
+            <span>Register</span>
           </NuxtLink>
         </div>
 
@@ -452,8 +404,7 @@
         >
           <div class="flex items-center gap-3 px-2 py-3">
             <div
-              class="w-11 h-11 rounded-full overflow-hidden
-                     bg-green-600 flex items-center justify-center flex-shrink-0"
+              class="w-11 h-11 rounded-full overflow-hidden bg-gradient-to-br from-[#16A34A] to-[#059669] flex items-center justify-center flex-shrink-0"
             >
               <img
                 v-if="userAvatar"
@@ -480,22 +431,19 @@
           <NuxtLink
             :to="profileLink"
             @click="isOpen = false"
-            class="flex items-center gap-3 px-4 py-3 rounded-lg
-                   text-slate-700 hover:bg-green-50
-                   hover:text-[#16A34A] font-bold"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A] font-bold"
           >
             <Icon name="lucide:user" class="w-5 h-5" />
-            My Profile
+            <span>My Profile</span>
           </NuxtLink>
 
           <button
             type="button"
             @click="handleMobileLogout"
-            class="w-full flex items-center gap-3 px-4 py-3
-                   rounded-lg text-red-500 hover:bg-red-50 font-bold"
+            class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-500 hover:bg-red-50 font-bold"
           >
             <Icon name="lucide:log-out" class="w-5 h-5" />
-            Sign Out
+            <span>Sign Out</span>
           </button>
         </div>
 
@@ -515,7 +463,7 @@
                 :title="social.label"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-slate-500 hover:text-green-600 transition"
+                class="text-slate-500 hover:text-[#16A34A] transition"
               >
                 <Icon :name="social.icon" class="w-5 h-5" />
               </a>
@@ -536,7 +484,6 @@ import {
   onUnmounted,
   watch,
 } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '~/stores/auth'
 
 const props = withDefaults(defineProps<{
@@ -555,28 +502,26 @@ const isOpen = ref(false)
 const isDropdownOpen = ref(false)
 const isScrolled = ref(false)
 const hasPassedHero = ref(false)
-const navbarTheme = ref<'light' | 'dark'>('light')
 const dropdownRef = ref<HTMLElement | null>(null)
+
 const isOnHero = computed(() => props.overlay && !hasPassedHero.value)
-const isDarkNavbar = computed(() => !isOnHero.value && navbarTheme.value === 'dark')
+const isAuthRoute = computed(
+  () => route.path === '/auth' || route.path.startsWith('/auth/')
+)
+
 const navClass = computed(() => {
   if (props.overlay && !isScrolled.value) {
-    return 'absolute bg-transparent transition-colors duration-300'
+    return 'bg-transparent transition-all duration-300'
   }
 
   if (props.overlay && !hasPassedHero.value) {
-    return 'fixed bg-transparent transition-colors duration-300'
+    return 'bg-slate-950/55 border-b border-white/10 backdrop-blur-xl transition-all duration-300'
   }
 
-  const borderAndBackground = navbarTheme.value === 'dark'
-    ? 'border-white/10 bg-slate-900/95'
-    : 'border-slate-200 bg-white/95'
-  const shadow = props.overlay ? 'shadow-md' : 'shadow-sm'
-
-  return `fixed border-b ${borderAndBackground} ${shadow} backdrop-blur-md transition-colors duration-300`
+  return 'border-b border-slate-200/80 bg-white/95 shadow-[0_4px_20px_-6px_rgba(6,78,59,0.12)] backdrop-blur-md transition-all duration-300'
 })
 
-/* Official Combolojo social accounts used elsewhere in the app. */
+/* Official Combolojo social accounts */
 const socialLinks = [
   {
     label: 'Facebook',
@@ -704,7 +649,7 @@ const profileLink = computed(() => {
   return '/profile'
 })
 
-/* KEEP YOUR EXISTING NAVIGATION ROUTES */
+/* NAVIGATION ROUTES + ICONS */
 const navItems = [
   { path: '/', label: 'Home', icon: 'lucide:home' },
   { path: '/venues', label: 'Venues', icon: 'lucide:map-pin' },
@@ -726,103 +671,13 @@ const navLinkClass = (path: string): string => {
 
   if (isOnHero.value) {
     return isActive
-      ? 'text-lime-300 hover:text-lime-400'
-      : 'text-white/90 hover:text-lime-400'
-  }
-
-  if (isDarkNavbar.value) {
-    return isActive
-      ? 'text-lime-300 hover:text-lime-200'
-      : 'text-white/90 hover:text-lime-300'
+      ? 'bg-white/15 text-lime-300 font-semibold'
+      : 'text-white/90 font-medium hover:bg-white/10 hover:text-white'
   }
 
   return isActive
-    ? 'text-[#16A34A]'
-    : 'text-slate-600 hover:text-[#16A34A]'
-}
-
-const themeFromCssColor = (color: string): 'light' | 'dark' | null => {
-  const match = color.match(/rgba?\(([^)]+)\)/i)
-  if (!match) return null
-
-  const [red, green, blue, alpha = 1] = match[1]
-    .split(/[,\s/]+/)
-    .filter(Boolean)
-    .map(Number)
-
-  if (
-    [red, green, blue].some((channel) => !Number.isFinite(channel)) ||
-    !Number.isFinite(alpha) ||
-    alpha < 0.35
-  ) {
-    return null
-  }
-
-  const brightest = Math.max(red, green, blue)
-  const darkest = Math.min(red, green, blue)
-  const saturation = brightest === 0 ? 0 : (brightest - darkest) / brightest
-  const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255
-
-  return saturation > 0.18 || luminance < 0.72 ? 'dark' : 'light'
-}
-
-const sectionThemeAtNavbar = (): 'light' | 'dark' => {
-  const navBottom = navRef.value?.getBoundingClientRect().bottom ?? 0
-  const pointY = Math.min(Math.ceil(navBottom) + 2, window.innerHeight - 1)
-  const target = document.elementFromPoint(window.innerWidth / 2, pointY)
-  let element = target instanceof HTMLElement ? target : null
-
-  for (let ancestor = element; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
-    const explicitTheme = ancestor.dataset.navbarTheme
-    if (explicitTheme === 'light' || explicitTheme === 'dark') {
-      return explicitTheme
-    }
-  }
-
-  const section = element?.closest('section')
-  if (section) {
-    const style = window.getComputedStyle(section)
-    const gradientColors = style.backgroundImage.match(/rgba?\([^)]+\)/gi) ?? []
-
-    for (const color of gradientColors) {
-      const theme = themeFromCssColor(color)
-      if (theme) return theme
-    }
-
-    const sectionTheme = themeFromCssColor(style.backgroundColor)
-    if (sectionTheme) return sectionTheme
-  }
-
-  let firstBackgroundTheme: 'light' | 'dark' | null = null
-
-  while (element && element !== document.body) {
-    const style = window.getComputedStyle(element)
-    const gradientColors = style.backgroundImage.match(/rgba?\([^)]+\)/gi) ?? []
-    let backgroundTheme: 'light' | 'dark' | null = null
-
-    for (const color of gradientColors) {
-      backgroundTheme = themeFromCssColor(color)
-      if (backgroundTheme) break
-    }
-
-    backgroundTheme ??= themeFromCssColor(style.backgroundColor)
-
-    if (backgroundTheme) {
-      firstBackgroundTheme ??= backgroundTheme
-
-      const bounds = element.getBoundingClientRect()
-      if (
-        bounds.width >= window.innerWidth * 0.6 &&
-        bounds.height >= navBottom
-      ) {
-        return backgroundTheme
-      }
-    }
-
-    element = element.parentElement
-  }
-
-  return firstBackgroundTheme ?? 'dark'
+    ? 'bg-emerald-50 text-[#15803D] font-semibold'
+    : 'text-slate-600 font-medium hover:bg-slate-100/80 hover:text-[#16A34A]'
 }
 
 /* LOGOUT */
@@ -870,12 +725,6 @@ const handleScroll = () => {
         ? hero.getBoundingClientRect().bottom <= navHeight
         : false
     }
-
-    nextTick(() => {
-      if (!isOnHero.value) {
-        navbarTheme.value = sectionThemeAtNavbar() === 'light' ? 'dark' : 'light'
-      }
-    })
   })
 }
 
@@ -913,4 +762,3 @@ watch(
   }
 )
 </script>
-```

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import heroImage from '~/assets/images/venues20.jpg'
 
 /* ═══════════════════════════════════════════
@@ -54,6 +54,34 @@ const isModalOpen = ref(false)
 const categories = ['All', 'Football', 'Athletics', 'Basketball', 'Fitness']
 
 /* ═══════════════════════════════════════════
+   FALLBACK IMAGE
+   ═══════════════════════════════════════════ */
+const fallbackSvg =
+  'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 500%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23064e3b%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%2316a34a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill=%22url(%23g)%22 width=%22800%22 height=%22500%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-family=%22sans-serif%22 font-weight=%22bold%22 font-size=%2228%22 fill=%22%23ffffff%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3ECombolojoSPORT%3C/text%3E%3C/svg%3E'
+
+const handleImageError = (event: Event) => {
+  const img = event.target as HTMLImageElement | null
+  if (!img) return
+
+  if (!img.dataset.fallbackStage) {
+    img.dataset.fallbackStage = '1'
+    img.src = heroImage
+    return
+  }
+
+  if (img.dataset.fallbackStage === '1') {
+    img.dataset.fallbackStage = '2'
+    img.src = fallbackSvg
+  }
+}
+
+const handleHeroError = (event: Event) => {
+  const img = event.target as HTMLImageElement | null
+  if (!img) return
+  img.style.opacity = '0'
+}
+
+/* ═══════════════════════════════════════════
    BLOG DATA — ሙሉ ይዘት ከ content ጋር
    ═══════════════════════════════════════════ */
 const blogs = ref<Blog[]>([
@@ -82,7 +110,7 @@ const blogs = ref<Blog[]>([
       <p>The opening weekend fixtures will give us our first real indication of how the new signings will settle in. Keep an eye on the Saint George vs Ethiopia Bunna derby in week three — it could set the tone for the entire season.</p>
     `,
     image:
-      'https://zappoapp.com/_next/image?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Fabkulekc%2Fproduction%2Fc761e5e3ceabe06e01a518fffa39a2bbba6732dd-1024x1024.png&w=750&q=75',
+      'https://images.unsplash.com/photo-1769859178068-499236cb9a87?auto=format&fit=crop&w=1000&q=80',
     tags: ['Premier League', 'Transfers', 'Ethiopia', 'Football'],
     featured: true,
   },
@@ -106,7 +134,7 @@ const blogs = ref<Blog[]>([
       <p>The coaching staff has emphasized the importance of balancing high-volume training with adequate recovery, an approach that has paid dividends in recent championships.</p>
     `,
     image:
-      'https://zappoapp.com/_next/image?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Fabkulekc%2Fproduction%2Fbf47603d15ee68ddb27e0463213f0efc871e51a1-1024x1024.png&w=750&q=75',
+      'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1000&q=80',
     tags: ['Athletics', 'Running', 'Training', 'Ethiopia'],
   },
   {
@@ -129,7 +157,7 @@ const blogs = ref<Blog[]>([
       <p>Light activities like swimming, cycling, or yoga on rest days can help reduce muscle soreness and improve circulation.</p>
     `,
     image:
-      'https://zappoapp.com/_next/image?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Fabkulekc%2Fproduction%2F167860281fbb154a122ddc837ae24661f22207ec-1376x768.png&w=750&q=75',
+      'https://images.unsplash.com/photo-1761839257789-20147513121a?auto=format&fit=crop&w=1000&q=80',
     tags: ['Recovery', 'Fitness', 'Futsal', 'Health'],
   },
   {
@@ -152,7 +180,7 @@ const blogs = ref<Blog[]>([
       <p>Youth basketball programs are also expanding, giving young players the opportunity to develop their skills in a structured environment.</p>
     `,
     image:
-      'https://zappoapp.com/_next/image?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Fabkulekc%2Fproduction%2Fd0295ee835218b9755ccdfca2fe861156c38c27d-940x940.png&w=750&q=75',
+      'https://images.unsplash.com/photo-1786025123837-2bb928f3e569?auto=format&fit=crop&w=1000&q=80',
     tags: ['Basketball', 'Addis Ababa', 'Community'],
   },
   {
@@ -179,7 +207,7 @@ const blogs = ref<Blog[]>([
       <p>Understand the venue's payment terms, cancellation policy, and refund rules.</p>
     `,
     image:
-      'https://zappoapp.com/_next/image?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Fabkulekc%2Fproduction%2F423ab3222699836dc89af836f4d3694294a69fbe-1024x1024.png&w=750&q=75',
+      'https://images.unsplash.com/photo-1786892898954-190756624b5c?auto=format&fit=crop&w=1000&q=80',
     tags: ['Booking', 'Football', 'Tips'],
   },
   {
@@ -204,7 +232,7 @@ const blogs = ref<Blog[]>([
       <p>Drink water throughout the day, not just during games.</p>
     `,
     image:
-      'https://zappoapp.com/_next/image?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Fabkulekc%2Fproduction%2F9d8fb1435b597e9bf745ae5cd2a1fbc0b8ce8bdc-1344x768.png&w=750&q=75',
+      'https://images.unsplash.com/photo-1790336834899-273120891bdd?auto=format&fit=crop&w=1000&q=80',
     tags: ['Fitness', 'Habits', 'Health'],
   },
 ])
@@ -318,7 +346,12 @@ onMounted(() => {
          HERO
          ═══════════════════════════════════════ -->
     <section class="relative overflow-hidden bg-gradient-to-br from-green-800 via-emerald-900 to-green-950 text-white shadow-xl shadow-green-950/30">
-      <img :src="heroImage" alt="Sports field" class="absolute inset-0 h-full w-full object-cover object-center brightness-125 saturate-110" />
+      <img
+        :src="heroImage"
+        alt="Sports field"
+        class="absolute inset-0 h-full w-full object-cover object-center brightness-125 saturate-110"
+        @error="handleHeroError"
+      />
       <div class="absolute inset-0 bg-gradient-to-r from-green-950/60 via-green-900/35 to-green-900/10" />
       <div class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-green-950/30 to-transparent" />
       <div class="absolute right-[10%] top-24 hidden lg:block w-32 h-px bg-green-400/50" />
@@ -486,6 +519,7 @@ onMounted(() => {
                 loading="eager"
                 decoding="async"
                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                @error="handleImageError"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
 
@@ -568,6 +602,7 @@ onMounted(() => {
                 loading="lazy"
                 decoding="async"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                @error="handleImageError"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
               <span class="absolute top-4 left-4 px-3 py-1.5 bg-white/90 backdrop-blur-md text-emerald-700 text-[9px] font-black uppercase tracking-widest rounded-lg">
@@ -721,6 +756,7 @@ onMounted(() => {
                   :src="selectedBlog.image"
                   :alt="selectedBlog.title"
                   class="absolute inset-0 w-full h-full object-cover opacity-60"
+                  @error="handleImageError"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/70 to-slate-900/30" />
 
@@ -796,6 +832,7 @@ onMounted(() => {
                         :src="related.image"
                         :alt="related.title"
                         class="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        @error="handleImageError"
                       />
                     </div>
                     <div class="p-3">

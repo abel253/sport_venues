@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-
-// ምስሉ በ app/assets/images/venuess12.png መሆኑን ያረጋግጡ
 import venueImg from '~/assets/images/venuess12.png'
 
 /* =========================================================
    PAGE SEO
 ========================================================= */
-
 useHead({
   title: 'About Us - CombolojoSPORT',
   meta: [
@@ -22,82 +19,77 @@ useHead({
 /* =========================================================
    STATS
 ========================================================= */
-
 const stats = [
   {
     id: 1,
     value: '10K+',
     label: 'Active Players',
-    description: 'Sports lovers',
-    icon: 'users',
+    description: 'Sports lovers nationwide',
+    icon: 'lucide:users',
   },
   {
     id: 2,
     value: '150+',
     label: 'Partner Venues',
-    description: 'Sports facilities',
-    icon: 'stadium',
+    description: 'Verified sports facilities',
+    icon: 'lucide:building-2',
   },
   {
     id: 3,
     value: '10+',
     label: 'Cities Covered',
-    description: 'Growing nationwide',
-    icon: 'location',
+    description: 'Growing across Ethiopia',
+    icon: 'lucide:map-pin',
   },
   {
     id: 4,
     value: '25K+',
     label: 'Games Hosted',
-    description: 'Successful games',
-    icon: 'games',
+    description: 'Successful matches played',
+    icon: 'lucide:trophy',
   },
 ]
 
 /* =========================================================
    ACTIVE TAB
 ========================================================= */
-
 const activeTab = ref<'players' | 'venues' | 'community'>('players')
-
-/* =========================================================
-   ECOSYSTEM TAB CONTENT
-========================================================= */
 
 const tabContent = {
   players: {
+    badge: 'Athletes & Teams',
     title: 'For Athletes & Players',
     desc:
       'Find sports venues, discover games and connect with other players. CombolojoSPORT makes it easier to organize your next match.',
     highlights: [
-      'Easy venue discovery',
-      'Find available sports facilities',
-      'Simple booking experience',
-      'Discover games and activities',
+      'Easy venue discovery across your city',
+      'Find available sports facilities in seconds',
+      'Simple, fast online booking experience',
+      'Discover local games and sports activities',
     ],
   },
-
   venues: {
+    badge: 'Facility Owners',
     title: 'For Venue Partners',
     desc:
       'Venue owners can manage their facilities, availability, bookings and events through one organized platform.',
     highlights: [
-      'Manage venue information',
-      'Control available booking slots',
-      'Track bookings and activities',
-      'Connect with more players',
+      'Manage venue information & photos',
+      'Control available booking slots effortlessly',
+      'Track bookings and daily activities',
+      'Connect with more active players',
     ],
   },
-
   community: {
+    badge: 'Leagues & Groups',
     title: 'For Sports Communities',
     desc:
       'CombolojoSPORT helps sports communities connect players, organize games and create more opportunities to play.',
     highlights: [
-      'Community sports events',
-      'Tournament opportunities',
-      'Connect players and teams',
-      'Build active sports communities',
+      'Organize community sports events',
+      'Host local tournament opportunities',
+      'Connect players, captains and teams',
+      'Build thriving active communities',
     ],
   },
 }
@@ -105,94 +97,159 @@ const tabContent = {
 /* =========================================================
    FEATURES
 ========================================================= */
-
 const features = [
   {
     title: 'Easy Venue Discovery',
     desc:
       'Find football fields, basketball courts, volleyball courts and other sports venues in one place.',
-    icon: '🔎',
+    icon: 'lucide:search',
   },
   {
     title: 'Simple Online Booking',
     desc:
       'Choose a venue, select an available slot and continue with your booking without unnecessary steps.',
-    icon: '📅',
+    icon: 'lucide:calendar-check',
   },
   {
     title: 'Sports Community',
     desc:
       'Connect players, teams, venue partners and sports communities through one platform.',
-    icon: '🤝',
+    icon: 'lucide:handshake',
   },
   {
     title: 'Real-Time Availability',
     desc:
       'See available sports facilities and booking slots so you can plan your game more easily.',
-    icon: '⚡',
+    icon: 'lucide:zap',
   },
   {
     title: 'Events & Tournaments',
     desc:
       'Discover sports events, tournaments and activities happening around your community.',
-    icon: '🏆',
+    icon: 'lucide:trophy',
   },
   {
     title: 'Digital Experience',
     desc:
       'Manage your sports activities through a modern and simple digital platform.',
-    icon: '📱',
+    icon: 'lucide:smartphone',
+  },
+]
+
+/* =========================================================
+   WHY CHOOSE US
+========================================================= */
+const benefits = [
+  {
+    icon: 'lucide:clock',
+    title: 'Save Time',
+    desc: 'No more phone calls or driving around. Find and book a venue in under 2 minutes.',
+  },
+  {
+    icon: 'lucide:shield-check',
+    title: 'Verified Venues',
+    desc: 'We partner with trusted venue owners to ensure quality, safety, and accurate availability.',
+  },
+  {
+    icon: 'lucide:trending-up',
+    title: 'Grow Your Game',
+    desc: 'Whether you are a player or a venue owner, our platform helps you grow and connect.',
+  },
+]
+
+/* =========================================================
+   HOW IT WORKS
+========================================================= */
+const steps = [
+  {
+    step: '01',
+    icon: 'lucide:search',
+    title: 'Search',
+    desc: 'Find a sports venue near you by location, sport type, or price.',
+  },
+  {
+    step: '02',
+    icon: 'lucide:calendar-check',
+    title: 'Book',
+    desc: 'Select your preferred date and time slot and confirm your booking instantly.',
+  },
+  {
+    step: '03',
+    icon: 'lucide:trophy',
+    title: 'Play',
+    desc: 'Show up at the venue and enjoy your game with friends or teammates.',
   },
 ]
 
 /* =========================================================
    REVIEWS
 ========================================================= */
-
 const reviews = [
   {
     name: 'Abebe Tadesse',
+    initials: 'AT',
     role: 'Football Player',
     comment:
       'Finding a football field for our weekend game is much easier with CombolojoSPORT.',
-    avatar: '👨',
   },
   {
     name: 'Selam Hailu',
+    initials: 'SH',
     role: 'Venue Partner',
     comment:
       'The platform gives us a simple way to present our venue and manage our sports activities.',
-    avatar: '👩',
   },
   {
     name: 'Mulugeta Bekele',
+    initials: 'MB',
     role: 'Sports Community',
     comment:
       'It helps players discover games and connect with people who enjoy the same sports.',
-    avatar: '🧑',
   },
 ]
 
 /* =========================================================
    LOCATIONS
 ========================================================= */
-
 const subCities = [
-  'Bole',
-  'Yeka',
-  'Nifas Silk',
-  'Arada',
-  'Kirkos',
-  'Gullele',
-  'Lideta',
-  'Hawassa',
-  'Bahir Dar',
+  { name: 'Bole', region: 'Addis Ababa' },
+  { name: 'Yeka', region: 'Addis Ababa' },
+  { name: 'Nifas Silk', region: 'Addis Ababa' },
+  { name: 'Arada', region: 'Addis Ababa' },
+  { name: 'Kirkos', region: 'Addis Ababa' },
+  { name: 'Gullele', region: 'Addis Ababa' },
+  { name: 'Lideta', region: 'Addis Ababa' },
+  { name: 'Hawassa', region: 'Sidama' },
+  { name: 'Bahir Dar', region: 'Amhara' },
 ]
+
+/* =========================================================
+   FAQ
+========================================================= */
+const openFaq = ref<number | null>(0)
+
+const faqs = [
+  {
+    q: 'How do I book a venue?',
+    a: 'Simply search for your desired sport and location, select an available time slot, and confirm your booking through our platform or mobile app. You will receive an instant confirmation.',
+  },
+  {
+    q: 'Is CombolojoSPORT free to use?',
+    a: 'Yes, creating an account and browsing venues is completely free for players. You only pay for the venue you book. Venue owners pay a small commission for bookings made through the platform.',
+  },
+  {
+    q: 'How can I list my venue?',
+    a: 'We are always looking for partner venues! Click the "Download App" or "Add Venue" button, fill out the partnership form, and our team will contact you to set up your venue profile.',
+  },
+]
+
+const toggleFaq = (index: number) => {
+  openFaq.value = openFaq.value === index ? null : index
+}
 
 /* =========================================================
    NAVIGATION
 ========================================================= */
-
 function exploreVenues() {
   navigateTo('/venues')
 }
@@ -207,107 +264,113 @@ function registerVenue() {
 </script>
 
 <template>
-  <div class="about-page min-h-screen bg-slate-50 text-slate-800">
-
+  <div class="about-page min-h-screen bg-slate-50 text-slate-800 font-['Noto_Sans_Ethiopic',sans-serif]">
     <!-- =====================================================
-         1. HERO SECTION
+         1. HERO SECTION (WITH MOBILE MOCKUP & IMAGE)
     ====================================================== -->
-
-    <section class="about-hero relative flex min-h-[600px] items-center overflow-hidden">
-      <!-- Background image -->
+    <section class="about-hero relative flex min-h-[660px] items-center overflow-hidden bg-[#04140d] pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28">
+      <!-- Background Image -->
       <img
         :src="venueImg"
         alt="CombolojoSPORT sports venue"
         class="hero-background absolute inset-0 h-full w-full object-cover object-center"
       />
 
-      <!-- Neutral Overlay -->
-      <div class="hero-neutral-overlay absolute inset-0"></div>
+      <!-- Rich Stadium Gradient Overlay -->
+      <div class="absolute inset-0 bg-gradient-to-r from-[#03120b]/95 via-[#062116]/85 to-[#04140d]/70" />
+      <div class="pointer-events-none absolute -top-24 left-1/3 h-[420px] w-[520px] rounded-full bg-emerald-500/20 blur-[130px]" />
+      <div class="pointer-events-none absolute bottom-0 right-1/4 h-[320px] w-[380px] rounded-full bg-lime-400/15 blur-[120px]" />
 
       <!-- Content -->
-      <div class="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-10">
+      <div class="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:px-8">
         <div class="max-w-3xl">
-
           <!-- Badge -->
-          <div class="about-badge inline-flex items-center gap-3 rounded-full border border-emerald-400/40 bg-slate-950/60 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-300 shadow-lg shadow-black/20 backdrop-blur-md">
-            <span class="relative flex h-2.5 w-2.5">
-              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+          <div class="about-badge inline-flex items-center gap-2.5 rounded-full border border-emerald-400/35 bg-emerald-950/60 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-300 shadow-lg shadow-black/20 backdrop-blur-md">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-75" />
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-lime-400" />
             </span>
-            About CombolojoSPORT
+            <span>About CombolojoSPORT</span>
           </div>
 
           <!-- Title -->
-          <h1 class="hero-title mt-6 text-4xl font-black leading-[1.05] tracking-tight text-white drop-shadow-2xl sm:text-5xl lg:text-7xl">
+          <h1 class="hero-title mt-6 text-4xl font-black leading-[1.06] tracking-tight text-white drop-shadow-xl sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
             Connecting
-            <span class="text-emerald-400">Players</span>,
+            <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Players</span>,
             <br />
             Venues &
-            <span class="text-lime-300">Communities</span>
+            <span class="bg-gradient-to-r from-lime-300 to-emerald-300 bg-clip-text text-transparent">Communities</span>
           </h1>
 
           <!-- Description -->
-          <p class="mt-6 max-w-2xl text-base leading-7 text-slate-200 drop-shadow-lg sm:text-lg">
+          <p class="mt-6 max-w-2xl text-base leading-7 text-slate-200/95 sm:text-lg">
             CombolojoSPORT is a digital sports platform designed to make
             finding, discovering and enjoying sports venues easier for
             players, teams and communities across Ethiopia.
           </p>
 
           <!-- Buttons -->
-          <div class="mt-8 flex flex-wrap gap-4">
+          <div class="mt-8 flex flex-wrap gap-3.5">
             <button
               type="button"
-              class="primary-button rounded-xl bg-emerald-600 px-6 py-3.5 font-bold text-white shadow-xl shadow-black/30 transition duration-300 hover:-translate-y-1 hover:bg-emerald-500 hover:shadow-black/40 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-slate-950"
+              class="primary-button inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#16A34A] to-[#059669] px-7 py-3.5 text-sm font-bold text-white shadow-xl shadow-emerald-950/40 transition duration-300 hover:-translate-y-0.5 hover:from-[#15803D] hover:to-[#047857]"
               @click="exploreVenues"
             >
-              ⚽ Explore Venues
+              <Icon name="lucide:compass" class="h-4 w-4 shrink-0" />
+              <span>Explore Venues</span>
+              <Icon name="lucide:arrow-right" class="h-4 w-4 shrink-0" />
             </button>
 
             <button
               type="button"
-              class="secondary-button rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 font-bold text-white shadow-xl shadow-black/30 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
+              class="secondary-button inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 py-3.5 text-sm font-bold text-white shadow-xl shadow-black/25 backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-white/20"
               @click="downloadApp"
             >
-              📱 Download App
+              <Icon name="lucide:smartphone" class="h-4 w-4 shrink-0 text-lime-300" />
+              <span>Download App</span>
             </button>
           </div>
 
-          <!-- Trust information -->
-          <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-slate-300">
-            <div class="flex items-center gap-2">
-              <span class="font-black text-emerald-400">✓</span>
-              Easy Booking
+          <!-- Trust Pills -->
+          <div class="mt-9 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-200 sm:text-sm">
+            <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-sm">
+              <Icon name="lucide:check-circle-2" class="h-4 w-4 text-lime-400" />
+              <span>Easy Booking</span>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="font-black text-emerald-400">✓</span>
-              Sports Communities
+            <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-sm">
+              <Icon name="lucide:check-circle-2" class="h-4 w-4 text-lime-400" />
+              <span>Sports Communities</span>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="font-black text-emerald-400">✓</span>
-              Growing Across Ethiopia
+            <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-sm">
+              <Icon name="lucide:check-circle-2" class="h-4 w-4 text-lime-400" />
+              <span>Growing Across Ethiopia</span>
             </div>
           </div>
-
         </div>
 
-        <!-- Phone Mockup -->
-        <div class="relative mx-auto w-full max-w-[290px]">
-          <div class="absolute -inset-6 rounded-full bg-emerald-400/20 blur-3xl"></div>
-          <div class="relative rounded-[2.6rem] border-[7px] border-[#020806] bg-[#050b09] p-2 shadow-[0_30px_90px_rgba(0,0,0,0.6)]">
-            <div class="absolute left-1/2 top-2 z-20 h-5 w-20 -translate-x-1/2 rounded-full bg-[#183329]"></div>
+        <!-- Phone Mockup (Preserved with venueImg) -->
+        <div class="relative mx-auto w-full max-w-[295px]">
+          <div class="absolute -inset-6 rounded-full bg-emerald-400/25 blur-3xl" />
+          <div class="relative rounded-[2.6rem] border-[7px] border-[#020806] bg-[#050b09] p-2 shadow-[0_30px_90px_rgba(0,0,0,0.65)] ring-1 ring-white/15">
+            <div class="absolute left-1/2 top-2 z-20 h-5 w-20 -translate-x-1/2 rounded-full bg-[#183329]" />
             <div class="overflow-hidden rounded-[2rem] border border-white/10 bg-[#08130f]">
-              <div class="flex items-center justify-between px-4 pb-2 pt-4 text-[9px] font-bold text-white/70">
+              <div class="flex items-center justify-between px-4 pb-2 pt-4 text-[9px] font-bold text-white/75">
                 <span>9:41</span>
-                <span aria-hidden="true">● ▮ ▰</span>
+                <span class="flex items-center gap-1" aria-hidden="true">
+                  <Icon name="lucide:signal" class="h-2.5 w-2.5" />
+                  <Icon name="lucide:wifi" class="h-2.5 w-2.5" />
+                  <Icon name="lucide:battery-full" class="h-3 w-3" />
+                </span>
               </div>
               <div class="bg-[#10251b] px-4 py-3 text-white">
                 <p class="text-[8px] font-bold uppercase tracking-wider text-lime-400">Book a venue</p>
-                <p class="mt-1 text-sm font-black">Plan your next game</p>
+                <p class="mt-0.5 text-sm font-black">Plan your next game</p>
               </div>
               <div class="relative">
                 <img :src="venueImg" alt="Sports venue selected for booking" class="h-28 w-full object-cover" />
-                <span class="absolute bottom-2 left-2 rounded-full border border-white/10 bg-[#050b09]/85 px-2.5 py-1 text-[8px] font-black text-lime-300 backdrop-blur">
-                  ★ 4.9 · Addis Ababa
+                <span class="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#050b09]/85 px-2.5 py-1 text-[8px] font-black text-lime-300 backdrop-blur">
+                  <Icon name="lucide:star" class="h-2.5 w-2.5 fill-lime-300 text-lime-300" />
+                  4.9 · Addis Ababa
                 </span>
               </div>
               <div class="space-y-3 bg-[#08130f] p-3">
@@ -315,11 +378,11 @@ function registerVenue() {
                   <div class="flex items-center justify-between gap-2">
                     <div>
                       <p class="text-[10px] font-black text-white">Choose a date</p>
-                      <p class="mt-1 text-[8px] text-slate-400">Select your game day</p>
+                      <p class="mt-0.5 text-[8px] text-slate-400">Select your game day</p>
                     </div>
-                    <span class="text-xs text-lime-300">▦</span>
+                    <Icon name="lucide:calendar" class="h-3.5 w-3.5 text-lime-300" />
                   </div>
-                  <div class="mt-3 grid grid-cols-4 gap-1.5">
+                  <div class="mt-2.5 grid grid-cols-4 gap-1.5">
                     <span class="rounded-lg border border-white/10 bg-[#0c1711] py-2 text-center text-[8px] text-slate-300">10</span>
                     <span class="rounded-lg border border-lime-400 bg-lime-400 py-2 text-center text-[8px] font-black text-[#0b1f16]">11</span>
                     <span class="rounded-lg border border-white/10 bg-[#0c1711] py-2 text-center text-[8px] text-slate-300">12</span>
@@ -341,7 +404,7 @@ function registerVenue() {
                     <p class="text-[8px] text-slate-400">Booking total</p>
                     <p class="text-xs font-black text-lime-300">ETB 500</p>
                   </div>
-                  <span class="rounded-lg bg-lime-400 px-3 py-2 text-[8px] font-black text-[#0b1f16]">
+                  <span class="rounded-lg bg-lime-400 px-3 py-2 text-[8px] font-black text-[#0b1f16] shadow-sm">
                     Confirm booking
                   </span>
                 </div>
@@ -350,48 +413,26 @@ function registerVenue() {
           </div>
         </div>
       </div>
-
-      <!-- Scroll indicator -->
-      <div class="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/60 sm:flex">
-        <span>Explore</span>
-        <span class="scroll-arrow">↓</span>
-      </div>
     </section>
 
     <!-- =====================================================
-         2. STATS
+         2. FLOATING STATS BAR
     ====================================================== -->
-
-    <section class="relative z-20 border-b border-slate-200 bg-slate-100/90 px-4 py-10 sm:px-6 lg:px-8">
+    <section class="relative z-20 -mt-10 px-4 pb-8 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-7xl">
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
           <div
             v-for="stat in stats"
             :key="stat.id"
-            class="public-module-card stat-card group rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-md transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl"
+            class="stat-card group rounded-2xl border border-slate-200/90 bg-white p-5 text-center shadow-lg shadow-slate-900/5 transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl"
           >
-            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 shadow-sm transition duration-300 group-hover:scale-110 group-hover:bg-emerald-100">
-              <!-- Users -->
-              <svg v-if="stat.icon === 'users'" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.75 6.75 0 0 1 11.964-4.157M12 12.75a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm4.5-1.875a3.375 3.375 0 1 0 0-6.75" />
-              </svg>
-              <!-- Stadium -->
-              <svg v-else-if="stat.icon === 'stadium'" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 18h16M5 18V9l7-4 7 4v9M8 18v-5h3v5m2 0v-5h3v5M3 9l9-5 9 5" />
-              </svg>
-              <!-- Location -->
-              <svg v-else-if="stat.icon === 'location'" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 10.5-7.5 10.5S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-              </svg>
-              <!-- Games -->
-              <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11a4 4 0 0 1 3.87 5l-1.1 4.4a2.5 2.5 0 0 1-4.35 1.02l-1.7-2.12a2 2 0 0 0-1.56-.75h-1.32a2 2 0 0 0-1.56.75l-1.7 2.12a2.5 2.5 0 0 1-4.35-1.02l-1.1-4.4a4 4 0 0 1 3.87-5Z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10v3m-1.5-1.5h3M16.5 10.5h.01M18 12h.01" />
-              </svg>
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-[#16A34A] ring-1 ring-emerald-100 transition duration-300 group-hover:scale-110 group-hover:bg-[#16A34A] group-hover:text-white">
+              <Icon :name="stat.icon" class="h-5 w-5" />
             </div>
-            <div class="mt-3 text-2xl font-black text-emerald-600 sm:text-3xl">{{ stat.value }}</div>
-            <div class="mt-1 text-sm font-bold text-slate-900">{{ stat.label }}</div>
+            <div class="mt-3.5 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+              {{ stat.value }}
+            </div>
+            <div class="mt-1 text-sm font-bold text-[#16A34A]">{{ stat.label }}</div>
             <div class="mt-0.5 text-xs text-slate-500">{{ stat.description }}</div>
           </div>
         </div>
@@ -401,46 +442,51 @@ function registerVenue() {
     <!-- =====================================================
          3. ABOUT INTRO
     ====================================================== -->
-
-    <section class="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8">
+    <section class="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-2">
-        <div class="reveal-section">
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">About Our Platform</p>
-          <h2 class="mt-3 text-3xl font-black leading-tight text-slate-900 sm:text-4xl">
+        <div>
+          <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#16A34A] ring-1 ring-emerald-200/70">
+            About Our Platform
+          </span>
+          <h2 class="mt-4 text-3xl font-black leading-tight text-slate-900 sm:text-4xl">
             One platform for your
-            <span class="text-emerald-600">sports journey.</span>
+            <span class="text-[#16A34A]">sports journey.</span>
           </h2>
-          <p class="mt-5 leading-7 text-slate-600">
+          <p class="mt-5 text-base leading-7 text-slate-600">
             Finding the right sports venue should not be difficult.
             CombolojoSPORT brings players and sports facilities together
             through an easy-to-use digital platform.
           </p>
-          <p class="mt-4 leading-7 text-slate-600">
+          <p class="mt-4 text-base leading-7 text-slate-600">
             Whether you are looking for a football field for your team,
             a basketball court with your friends, or a venue for a community
             event, our goal is to make the process simple and convenient.
           </p>
           <div class="mt-7 flex flex-wrap gap-3">
-            <div class="public-module-card tag-card rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
-              ⚽ Players
+            <div class="tag-card inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300">
+              <Icon name="lucide:users" class="h-4 w-4 text-[#16A34A]" />
+              <span>Players</span>
             </div>
-            <div class="public-module-card tag-card rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
-              🏟️ Venues
+            <div class="tag-card inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300">
+              <Icon name="lucide:building-2" class="h-4 w-4 text-[#16A34A]" />
+              <span>Venues</span>
             </div>
-            <div class="public-module-card tag-card rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
-              🤝 Communities
+            <div class="tag-card inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300">
+              <Icon name="lucide:handshake" class="h-4 w-4 text-[#16A34A]" />
+              <span>Communities</span>
             </div>
           </div>
         </div>
+
         <div class="relative">
-          <div class="absolute -inset-4 rounded-[2rem] bg-emerald-500/10 blur-xl"></div>
-          <div class="about-image-wrapper relative overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white p-2 shadow-xl">
-            <div class="relative overflow-hidden rounded-[1rem]">
-              <img :src="venueImg" alt="Sports venue" loading="lazy" class="about-image block h-[340px] w-full object-cover" />
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent"></div>
-              <div class="absolute bottom-5 left-5 right-5 text-white">
+          <div class="absolute -inset-4 rounded-[2rem] bg-emerald-500/10 blur-2xl" />
+          <div class="about-image-wrapper relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white p-2.5 shadow-xl">
+            <div class="relative overflow-hidden rounded-[1.25rem]">
+              <img :src="venueImg" alt="Sports venue" loading="lazy" class="about-image block h-[360px] w-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
+              <div class="absolute bottom-5 left-5 right-5 rounded-xl border border-white/15 bg-slate-950/55 p-4 text-white backdrop-blur-md">
                 <div class="text-lg font-black">Find your place to play.</div>
-                <div class="mt-1 text-xs text-slate-200">Discover sports venues through CombolojoSPORT.</div>
+                <div class="mt-0.5 text-xs text-slate-200">Discover verified sports venues through CombolojoSPORT.</div>
               </div>
             </div>
           </div>
@@ -449,47 +495,43 @@ function registerVenue() {
     </section>
 
     <!-- =====================================================
-         4. OUR STORY (አዲስ የተጨመረ)
+         4. OUR STORY & MISSION / VISION
     ====================================================== -->
-    <section class="bg-white px-4 py-16 sm:px-6 lg:px-8 border-b border-slate-200">
-      <div class="mx-auto max-w-4xl text-center">
-        <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">Our Story</p>
-        <h2 class="mt-3 text-3xl font-black text-slate-900 sm:text-4xl">
-          Why we built <span class="text-emerald-600">CombolojoSPORT</span>
-        </h2>
-        <p class="mt-6 text-base leading-8 text-slate-600">
-          In Ethiopia, finding a sports venue often means calling multiple numbers, asking friends, or physically going to the field to check availability. This process is frustrating for players and limits the growth of venue owners.
-        </p>
-        <p class="mt-4 text-base leading-8 text-slate-600">
-          <strong>CombolojoSPORT</strong> was born to change this. We envisioned a single digital platform where anyone can discover sports venues, check real-time availability, and book instantly. Today, we are building the largest sports community in Ethiopia, connecting thousands of players with the best sports facilities.
-        </p>
-      </div>
-    </section>
-
-    <!-- =====================================================
-         5. MISSION & VISION
-    ====================================================== -->
-
-    <section class="border-y border-slate-200 bg-white px-4 py-16 sm:px-6 lg:px-8">
+    <section class="border-y border-slate-200 bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div class="mx-auto max-w-6xl">
-        <div class="mx-auto max-w-2xl text-center">
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">Our Purpose</p>
-          <h2 class="mt-2 text-3xl font-black text-slate-900 sm:text-4xl">Our Mission & Vision</h2>
-          <p class="mt-3 text-sm leading-6 text-slate-500">
-            We are building a connected digital sports ecosystem for players, venues and communities.
+        <!-- Story -->
+        <div class="mx-auto max-w-3xl text-center">
+          <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#16A34A] ring-1 ring-emerald-200/70">
+            Our Story & Purpose
+          </span>
+          <h2 class="mt-4 text-3xl font-black text-slate-900 sm:text-4xl">
+            Why we built <span class="text-[#16A34A]">CombolojoSPORT</span>
+          </h2>
+          <p class="mt-5 text-base leading-8 text-slate-600">
+            In Ethiopia, finding a sports venue often means calling multiple numbers, asking friends, or physically going to the field to check availability. This process is frustrating for players and limits the growth of venue owners.
+          </p>
+          <p class="mt-4 text-base leading-8 text-slate-600">
+            <strong class="text-slate-900">CombolojoSPORT</strong> was born to change this. We envisioned a single digital platform where anyone can discover sports venues, check real-time availability, and book instantly across Ethiopia.
           </p>
         </div>
-        <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div class="public-module-card purpose-card group rounded-2xl border border-slate-200 bg-slate-50 p-7 transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl">
-            <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-100 text-2xl shadow-sm">🎯</div>
-            <h3 class="mt-5 text-xl font-black text-slate-900">Our Mission</h3>
+
+        <!-- Mission & Vision -->
+        <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div class="purpose-card group rounded-3xl border border-slate-200/90 bg-slate-50/70 p-8 transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:bg-white hover:shadow-xl">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-[#16A34A] shadow-sm transition group-hover:scale-105 group-hover:bg-[#16A34A] group-hover:text-white">
+              <Icon name="lucide:target" class="h-6 w-6" />
+            </div>
+            <h3 class="mt-6 text-xl font-black text-slate-900">Our Mission</h3>
             <p class="mt-3 text-sm leading-7 text-slate-600">
               To make sports venue discovery and booking easier while connecting players, teams, venue partners and communities through one accessible digital platform.
             </p>
           </div>
-          <div class="public-module-card purpose-card group rounded-2xl border border-slate-200 bg-slate-50 p-7 transition duration-300 hover:-translate-y-1 hover:border-lime-300 hover:shadow-xl">
-            <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-lime-100 text-2xl shadow-sm">🚀</div>
-            <h3 class="mt-5 text-xl font-black text-slate-900">Our Vision</h3>
+
+          <div class="purpose-card group rounded-3xl border border-slate-200/90 bg-slate-50/70 p-8 transition duration-300 hover:-translate-y-1 hover:border-lime-400 hover:bg-white hover:shadow-xl">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-lime-100 text-emerald-800 shadow-sm transition group-hover:scale-105 group-hover:bg-lime-400 group-hover:text-slate-950">
+              <Icon name="lucide:rocket" class="h-6 w-6" />
+            </div>
+            <h3 class="mt-6 text-xl font-black text-slate-900">Our Vision</h3>
             <p class="mt-3 text-sm leading-7 text-slate-600">
               To build a connected sports ecosystem where people can easily discover places to play, organize games and grow active sports communities across Ethiopia.
             </p>
@@ -499,127 +541,140 @@ function registerVenue() {
     </section>
 
     <!-- =====================================================
-         6. FEATURES
+         5. FEATURES
     ====================================================== -->
-
-    <section class="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8">
+    <section class="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div class="mx-auto max-w-7xl">
         <div class="mx-auto max-w-2xl text-center">
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">What We Offer</p>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]">What We Offer</p>
           <h2 class="mt-2 text-3xl font-black text-slate-900 sm:text-4xl">Everything starts with a game.</h2>
           <p class="mt-3 text-sm leading-6 text-slate-500">
             Simple digital tools designed to make sports venue discovery, booking and community activities easier.
           </p>
         </div>
-        <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+
+        <div class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           <div
             v-for="(feature, index) in features"
             :key="index"
-            class="public-module-card feature-card group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl"
+            class="feature-card group rounded-2xl border border-slate-200/90 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl"
           >
-            <div class="feature-icon flex h-13 w-13 items-center justify-center rounded-xl bg-emerald-50 text-2xl shadow-sm transition duration-300 group-hover:scale-110 group-hover:bg-emerald-100">
-              {{ feature.icon }}
+            <div class="feature-icon flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-[#16A34A] ring-1 ring-emerald-100 transition duration-300 group-hover:scale-110 group-hover:bg-[#16A34A] group-hover:text-white">
+              <Icon :name="feature.icon" class="h-5 w-5" />
             </div>
             <h3 class="mt-5 text-lg font-black text-slate-900">{{ feature.title }}</h3>
-            <p class="mt-2 text-xs leading-6 text-slate-500">{{ feature.desc }}</p>
-            <div class="mt-5 h-1 w-8 rounded-full bg-emerald-500 transition-all duration-300 group-hover:w-16"></div>
+            <p class="mt-2.5 text-sm leading-6 text-slate-500">{{ feature.desc }}</p>
+            <div class="mt-5 h-1 w-8 rounded-full bg-emerald-500 transition-all duration-300 group-hover:w-16" />
           </div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================
-         7. WHY CHOOSE US (አዲስ የተጨመረ)
+         6. WHY CHOOSE US (DARK STADIUM SECTION)
     ====================================================== -->
-    <section class="bg-slate-900 px-4 py-16 sm:px-6 lg:px-8 text-white">
-      <div class="mx-auto max-w-7xl">
+    <section class="relative overflow-hidden bg-gradient-to-b from-[#061810] via-[#071e14] to-[#04110b] px-4 py-16 text-white sm:px-6 lg:px-8 lg:py-20">
+      <div class="pointer-events-none absolute left-1/2 top-0 h-64 w-[540px] -translate-x-1/2 rounded-full bg-emerald-500/15 blur-[120px]" />
+
+      <div class="relative z-10 mx-auto max-w-7xl">
         <div class="mx-auto max-w-2xl text-center">
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-400">Why CombolojoSPORT</p>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-lime-300">Why CombolojoSPORT</p>
           <h2 class="mt-2 text-3xl font-black sm:text-4xl">The smarter way to play</h2>
         </div>
-        <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-          <div class="text-center">
-            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 text-3xl text-emerald-400">⏱️</div>
-            <h3 class="mt-5 text-xl font-bold">Save Time</h3>
-            <p class="mt-2 text-sm text-slate-400 leading-6">No more phone calls or driving around. Find and book a venue in under 2 minutes.</p>
-          </div>
-          <div class="text-center">
-            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 text-3xl text-emerald-400">✅</div>
-            <h3 class="mt-5 text-xl font-bold">Verified Venues</h3>
-            <p class="mt-2 text-sm text-slate-400 leading-6">We partner with trusted venue owners to ensure quality, safety, and accurate availability.</p>
-          </div>
-          <div class="text-center">
-            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 text-3xl text-emerald-400">📈</div>
-            <h3 class="mt-5 text-xl font-bold">Grow Your Game</h3>
-            <p class="mt-2 text-sm text-slate-400 leading-6">Whether you are a player or a venue owner, our platform helps you grow and connect.</p>
+
+        <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div
+            v-for="item in benefits"
+            :key="item.title"
+            class="rounded-2xl border border-white/10 bg-white/[0.04] p-7 text-center backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-emerald-400/35 hover:bg-white/[0.07]"
+          >
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/20 text-lime-300 ring-1 ring-emerald-400/25">
+              <Icon :name="item.icon" class="h-6 w-6" />
+            </div>
+            <h3 class="mt-5 text-xl font-bold text-white">{{ item.title }}</h3>
+            <p class="mt-2.5 text-sm leading-6 text-slate-300">{{ item.desc }}</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================
-         8. ECOSYSTEM TABS
+         7. ECOSYSTEM TABS
     ====================================================== -->
-
-    <section class="border-y border-slate-200 bg-white px-4 py-16 sm:px-6 lg:px-8">
+    <section class="border-y border-slate-200 bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div class="mx-auto max-w-6xl">
         <div class="mx-auto max-w-2xl text-center">
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">Our Ecosystem</p>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]">Our Ecosystem</p>
           <h2 class="mt-2 text-3xl font-black text-slate-900 sm:text-4xl">Built for everyone who loves sports</h2>
           <p class="mt-3 text-sm leading-6 text-slate-500">
             Players, venue owners and sports communities all have a place on CombolojoSPORT.
           </p>
         </div>
-        <div class="mt-9 flex justify-center gap-2 overflow-x-auto pb-2">
-          <button
-            type="button"
-            class="ecosystem-tab whitespace-nowrap rounded-xl px-5 py-3 text-xs font-bold transition"
-            :class="activeTab === 'players' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-            @click="activeTab = 'players'"
-          >
-            ⚽ For Players
-          </button>
-          <button
-            type="button"
-            class="ecosystem-tab whitespace-nowrap rounded-xl px-5 py-3 text-xs font-bold transition"
-            :class="activeTab === 'venues' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-            @click="activeTab = 'venues'"
-          >
-            🏟️ For Venues
-          </button>
-          <button
-            type="button"
-            class="ecosystem-tab whitespace-nowrap rounded-xl px-5 py-3 text-xs font-bold transition"
-            :class="activeTab === 'community' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-            @click="activeTab = 'community'"
-          >
-            🤝 Community
-          </button>
+
+        <!-- Segmented Pill Switcher -->
+        <div class="mt-9 flex justify-center">
+          <div class="inline-flex flex-wrap justify-center gap-1 rounded-full border border-slate-200 bg-slate-100 p-1.5">
+            <button
+              type="button"
+              class="ecosystem-tab inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-bold transition"
+              :class="activeTab === 'players' ? 'bg-[#16A34A] text-white shadow-md shadow-emerald-600/20' : 'text-slate-600 hover:text-slate-950'"
+              @click="activeTab = 'players'"
+            >
+              <Icon name="lucide:users" class="h-4 w-4" />
+              <span>For Players</span>
+            </button>
+            <button
+              type="button"
+              class="ecosystem-tab inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-bold transition"
+              :class="activeTab === 'venues' ? 'bg-[#16A34A] text-white shadow-md shadow-emerald-600/20' : 'text-slate-600 hover:text-slate-950'"
+              @click="activeTab = 'venues'"
+            >
+              <Icon name="lucide:building-2" class="h-4 w-4" />
+              <span>For Venues</span>
+            </button>
+            <button
+              type="button"
+              class="ecosystem-tab inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-bold transition"
+              :class="activeTab === 'community' ? 'bg-[#16A34A] text-white shadow-md shadow-emerald-600/20' : 'text-slate-600 hover:text-slate-950'"
+              @click="activeTab = 'community'"
+            >
+              <Icon name="lucide:handshake" class="h-4 w-4" />
+              <span>Community</span>
+            </button>
+          </div>
         </div>
-        <div class="mt-10 grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+
+        <div class="mt-12 grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div>
-            <div class="inline-flex rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">CombolojoSPORT</div>
+            <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-[#15803D] ring-1 ring-emerald-200/70">
+              <span>{{ tabContent[activeTab].badge }}</span>
+            </div>
             <h3 class="mt-4 text-2xl font-black text-slate-900 sm:text-3xl">{{ tabContent[activeTab].title }}</h3>
-            <p class="mt-4 text-sm leading-7 text-slate-600">{{ tabContent[activeTab].desc }}</p>
-            <ul class="mt-7 space-y-3">
+            <p class="mt-4 text-base leading-7 text-slate-600">{{ tabContent[activeTab].desc }}</p>
+            <ul class="mt-7 space-y-3.5">
               <li v-for="(point, index) in tabContent[activeTab].highlights" :key="index" class="flex items-center gap-3">
-                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-black text-emerald-700">✓</span>
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[#15803D]">
+                  <Icon name="lucide:check" class="h-4 w-4" />
+                </span>
                 <span class="text-sm font-semibold text-slate-700">{{ point }}</span>
               </li>
             </ul>
           </div>
+
           <div class="relative">
-            <div class="absolute -inset-3 rounded-2xl bg-emerald-500/10 blur-xl"></div>
-            <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-2 shadow-xl">
-              <div class="relative overflow-hidden rounded-xl">
-                <img :src="venueImg" alt="CombolojoSPORT venue" loading="lazy" class="ecosystem-image block h-[320px] w-full object-cover" />
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent"></div>
-                <div class="absolute bottom-4 left-4 right-4 rounded-xl border border-white/20 bg-slate-950/70 p-4 text-white shadow-xl backdrop-blur-md">
-                  <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600 text-lg shadow-lg shadow-emerald-950/30">⚡</div>
+            <div class="absolute -inset-3 rounded-3xl bg-emerald-500/10 blur-xl" />
+            <div class="relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-2.5 shadow-xl">
+              <div class="relative overflow-hidden rounded-2xl">
+                <img :src="venueImg" alt="CombolojoSPORT venue" loading="lazy" class="ecosystem-image block h-[340px] w-full object-cover" />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent" />
+                <div class="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/20 bg-slate-950/70 p-4 text-white shadow-xl backdrop-blur-md">
+                  <div class="flex items-center gap-3.5">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#16A34A] text-white shadow-lg">
+                      <Icon name="lucide:zap" class="h-5 w-5" />
+                    </div>
                     <div>
                       <div class="text-sm font-bold">Fast & Simple</div>
-                      <div class="mt-0.5 text-[11px] text-slate-300">Designed for an easy sports experience.</div>
+                      <div class="mt-0.5 text-xs text-slate-300">Designed for an easy sports experience.</div>
                     </div>
                   </div>
                 </div>
@@ -631,76 +686,114 @@ function registerVenue() {
     </section>
 
     <!-- =====================================================
-         9. HOW IT WORKS (አዲስ የተጨመረ)
+         8. HOW IT WORKS
     ====================================================== -->
-    <section class="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8 border-y border-slate-200">
+    <section class="border-b border-slate-200 bg-slate-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div class="mx-auto max-w-5xl">
         <div class="text-center">
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">Simple Process</p>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]">Simple Process</p>
           <h2 class="mt-2 text-3xl font-black text-slate-900 sm:text-4xl">How it works</h2>
         </div>
-        <div class="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-3">
-          <div class="relative text-center">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-xl font-black text-white shadow-lg shadow-emerald-600/30">1</div>
-            <h3 class="mt-5 text-lg font-bold text-slate-900">Search</h3>
-            <p class="mt-2 text-sm text-slate-500">Find a sports venue near you by location, sport type, or price.</p>
-          </div>
-          <div class="relative text-center">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-xl font-black text-white shadow-lg shadow-emerald-600/30">2</div>
-            <h3 class="mt-5 text-lg font-bold text-slate-900">Book</h3>
-            <p class="mt-2 text-sm text-slate-500">Select your preferred date and time slot and confirm your booking instantly.</p>
-          </div>
-          <div class="relative text-center">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-xl font-black text-white shadow-lg shadow-emerald-600/30">3</div>
-            <h3 class="mt-5 text-lg font-bold text-slate-900">Play</h3>
-            <p class="mt-2 text-sm text-slate-500">Show up at the venue and enjoy your game with friends or teammates.</p>
+
+        <div class="relative mt-12 grid grid-cols-1 gap-8 sm:grid-cols-3">
+          <!-- Connector Line -->
+          <div class="pointer-events-none absolute left-[16%] right-[16%] top-7 hidden h-0.5 bg-gradient-to-r from-emerald-200 via-[#16A34A]/50 to-emerald-200 sm:block" />
+
+          <div
+            v-for="item in steps"
+            :key="item.step"
+            class="relative rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+          >
+            <div class="relative z-10 mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#16A34A] to-[#059669] text-white shadow-lg shadow-emerald-600/25">
+              <Icon :name="item.icon" class="h-6 w-6" />
+            </div>
+            <div class="mt-3 text-[11px] font-black uppercase tracking-[0.2em] text-[#16A34A]">
+              Step {{ item.step }}
+            </div>
+            <h3 class="mt-1.5 text-lg font-black text-slate-900">{{ item.title }}</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">{{ item.desc }}</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================
-         10. WEBSITE + MOBILE APP
+         9. WEBSITE + MOBILE APP
     ====================================================== -->
-
-    <section class="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8">
+    <section class="bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div class="mx-auto max-w-7xl">
         <div class="mx-auto max-w-2xl text-center">
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">Website + Mobile App</p>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]">Website + Mobile App</p>
           <h2 class="mt-2 text-3xl font-black text-slate-900 sm:text-4xl">Discover on the web. Book on mobile.</h2>
           <p class="mt-3 text-sm leading-7 text-slate-500">
             CombolojoSPORT gives you a simple experience across the website and mobile application.
           </p>
         </div>
-        <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div class="public-module-card platform-card rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-2xl shadow-lg">🌐</div>
-            <h3 class="mt-5 text-xl font-black text-slate-900">CombolojoSPORT Website</h3>
-            <p class="mt-3 text-sm leading-7 text-slate-600">
+
+        <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <!-- Website Card -->
+          <div class="platform-card rounded-3xl border border-slate-200 bg-slate-900 p-8 text-white shadow-xl transition duration-300 hover:-translate-y-1">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-lime-300 ring-1 ring-white/15">
+              <Icon name="lucide:globe" class="h-7 w-7" />
+            </div>
+            <h3 class="mt-6 text-2xl font-black">CombolojoSPORT Website</h3>
+            <p class="mt-3 text-sm leading-7 text-slate-300">
               Use the website to discover sports venues, explore events, learn about the platform and find sports opportunities.
             </p>
-            <ul class="mt-5 space-y-3">
-              <li class="flex gap-3 text-sm text-slate-600"><span class="text-emerald-600">✓</span> Explore sports venues</li>
-              <li class="flex gap-3 text-sm text-slate-600"><span class="text-emerald-600">✓</span> Discover events</li>
-              <li class="flex gap-3 text-sm text-slate-600"><span class="text-emerald-600">✓</span> Find sports activities</li>
+            <ul class="mt-6 space-y-3">
+              <li class="flex items-center gap-3 text-sm text-slate-200">
+                <Icon name="lucide:check-circle-2" class="h-4 w-4 shrink-0 text-lime-400" />
+                <span>Explore sports venues</span>
+              </li>
+              <li class="flex items-center gap-3 text-sm text-slate-200">
+                <Icon name="lucide:check-circle-2" class="h-4 w-4 shrink-0 text-lime-400" />
+                <span>Discover events</span>
+              </li>
+              <li class="flex items-center gap-3 text-sm text-slate-200">
+                <Icon name="lucide:check-circle-2" class="h-4 w-4 shrink-0 text-lime-400" />
+                <span>Find sports activities</span>
+              </li>
             </ul>
-            <button type="button" class="mt-7 rounded-xl bg-slate-900 px-5 py-3 text-xs font-bold text-white transition hover:bg-slate-800" @click="exploreVenues">
-              Explore Venues →
+            <button
+              type="button"
+              class="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-bold text-slate-950 transition hover:bg-lime-300"
+              @click="exploreVenues"
+            >
+              <span>Explore Venues</span>
+              <Icon name="lucide:arrow-right" class="h-4 w-4" />
             </button>
           </div>
-          <div class="public-module-card platform-card rounded-3xl border border-emerald-200 bg-emerald-50 p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 text-2xl text-white shadow-lg shadow-emerald-600/20">📱</div>
-            <h3 class="mt-5 text-xl font-black text-slate-900">CombolojoSPORT Mobile App</h3>
+
+          <!-- Mobile App Card -->
+          <div class="platform-card rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-lime-50/70 p-8 shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#16A34A] to-[#059669] text-white shadow-lg shadow-emerald-600/25">
+              <Icon name="lucide:smartphone" class="h-7 w-7" />
+            </div>
+            <h3 class="mt-6 text-2xl font-black text-slate-900">CombolojoSPORT Mobile App</h3>
             <p class="mt-3 text-sm leading-7 text-slate-600">
               The mobile app is designed for booking sports venues, selecting available time slots and managing your sports activities.
             </p>
-            <ul class="mt-5 space-y-3">
-              <li class="flex gap-3 text-sm text-slate-600"><span class="font-bold text-emerald-600">✓</span> Book sports venues</li>
-              <li class="flex gap-3 text-sm text-slate-600"><span class="font-bold text-emerald-600">✓</span> Select available slots</li>
-              <li class="flex gap-3 text-sm text-slate-600"><span class="font-bold text-emerald-600">✓</span> Manage your bookings</li>
+            <ul class="mt-6 space-y-3">
+              <li class="flex items-center gap-3 text-sm text-slate-700">
+                <Icon name="lucide:check-circle-2" class="h-4 w-4 shrink-0 text-[#16A34A]" />
+                <span>Book sports venues</span>
+              </li>
+              <li class="flex items-center gap-3 text-sm text-slate-700">
+                <Icon name="lucide:check-circle-2" class="h-4 w-4 shrink-0 text-[#16A34A]" />
+                <span>Select available slots</span>
+              </li>
+              <li class="flex items-center gap-3 text-sm text-slate-700">
+                <Icon name="lucide:check-circle-2" class="h-4 w-4 shrink-0 text-[#16A34A]" />
+                <span>Manage your bookings</span>
+              </li>
             </ul>
-            <button type="button" class="mt-7 rounded-xl bg-emerald-600 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:bg-emerald-500" @click="downloadApp">
-              Download App →
+            <button
+              type="button"
+              class="mt-8 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#16A34A] to-[#059669] px-6 py-3 text-xs font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:-translate-y-0.5 hover:from-[#15803D] hover:to-[#047857]"
+              @click="downloadApp"
+            >
+              <span>Download App</span>
+              <Icon name="lucide:arrow-right" class="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -708,55 +801,68 @@ function registerVenue() {
     </section>
 
     <!-- =====================================================
-         11. POPULAR SPORTS HUBS
+         10. POPULAR SPORTS HUBS
     ====================================================== -->
-
-    <section class="bg-white px-4 py-16 sm:px-6 lg:px-8">
+    <section class="border-y border-slate-200 bg-slate-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div class="mx-auto max-w-6xl">
         <div class="text-center">
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">Explore Locations</p>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]">Explore Locations</p>
           <h2 class="mt-2 text-3xl font-black text-slate-900 sm:text-4xl">Popular Sports Hubs</h2>
-          <p class="mt-3 text-sm text-slate-500">Explore sports opportunities in different locations.</p>
+          <p class="mt-3 text-sm text-slate-500">Explore sports opportunities in different locations across Ethiopia.</p>
         </div>
-        <div class="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+
+        <div class="mt-10 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           <NuxtLink
             v-for="city in subCities"
-            :key="city"
+            :key="city.name"
             to="/venues"
-            class="public-module-card location-card group rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg"
+            class="location-card group flex items-center justify-between rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md"
           >
-            <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-50 text-lg transition group-hover:bg-emerald-100">📍</div>
-            <div class="mt-3 text-xs font-bold text-slate-700 group-hover:text-emerald-700">{{ city }}</div>
-            <div class="mt-1 text-[10px] font-semibold text-slate-400 opacity-0 transition group-hover:opacity-100">Explore venues →</div>
+            <div class="flex items-center gap-3.5">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-[#16A34A] transition group-hover:bg-[#16A34A] group-hover:text-white">
+                <Icon name="lucide:map-pin" class="h-5 w-5" />
+              </div>
+              <div>
+                <div class="text-sm font-bold text-slate-900 group-hover:text-[#16A34A]">{{ city.name }}</div>
+                <div class="text-xs text-slate-500">{{ city.region }}</div>
+              </div>
+            </div>
+            <Icon name="lucide:arrow-right" class="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#16A34A]" />
           </NuxtLink>
         </div>
       </div>
     </section>
 
     <!-- =====================================================
-         12. TESTIMONIALS
+         11. TESTIMONIALS
     ====================================================== -->
-
-    <section class="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8">
+    <section class="bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div class="mx-auto max-w-6xl">
         <div class="mx-auto max-w-2xl text-center">
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">Community Voices</p>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]">Community Voices</p>
           <h2 class="mt-2 text-3xl font-black text-slate-900 sm:text-4xl">Loved by Players & Venue Partners</h2>
-          <p class="mt-3 text-sm text-slate-500">See how CombolojoSPORT can make sports activities easier.</p>
+          <p class="mt-3 text-sm text-slate-500">See how CombolojoSPORT makes sports activities easier.</p>
         </div>
-        <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+
+        <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
           <div
             v-for="(review, index) in reviews"
             :key="index"
-            class="public-module-card review-card rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl"
+            class="review-card flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-slate-50/70 p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:bg-white hover:shadow-xl"
           >
-            <div class="text-4xl font-black leading-none text-emerald-500">“</div>
-            <p class="mt-2 text-sm leading-7 italic text-slate-600">{{ review.comment }}</p>
-            <div class="mt-6 flex items-center gap-3 border-t border-slate-200 pt-4">
-              <div class="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-xl shadow-sm">{{ review.avatar }}</div>
+            <div>
+              <div class="flex items-center gap-1 text-amber-400">
+                <Icon v-for="star in 5" :key="star" name="lucide:star" class="h-4 w-4 fill-amber-400" />
+              </div>
+              <p class="mt-4 text-sm leading-7 text-slate-600">“{{ review.comment }}”</p>
+            </div>
+            <div class="mt-6 flex items-center gap-3 border-t border-slate-200/80 pt-4">
+              <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#16A34A] to-[#059669] text-xs font-black text-white shadow-sm">
+                {{ review.initials }}
+              </div>
               <div>
                 <div class="text-xs font-bold text-slate-900">{{ review.name }}</div>
-                <div class="mt-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600">{{ review.role }}</div>
+                <div class="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[#16A34A]">{{ review.role }}</div>
               </div>
             </div>
           </div>
@@ -765,58 +871,60 @@ function registerVenue() {
     </section>
 
     <!-- =====================================================
-         13. FAQ (አዲስ የተጨመረ)
+         12. FAQ (INTERACTIVE ACCORDION)
     ====================================================== -->
-    <section class="bg-white px-4 py-16 sm:px-6 lg:px-8">
+    <section class="border-t border-slate-200 bg-slate-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div class="mx-auto max-w-3xl">
         <div class="text-center">
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">Got Questions?</p>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]">Got Questions?</p>
           <h2 class="mt-2 text-3xl font-black text-slate-900 sm:text-4xl">Frequently Asked Questions</h2>
         </div>
-        <div class="mt-10 space-y-4">
-          <details class="group rounded-2xl border border-slate-200 bg-slate-50 p-5 open:bg-white open:shadow-md transition-all">
-            <summary class="flex cursor-pointer items-center justify-between font-bold text-slate-900">
-              How do I book a venue?
-              <span class="transition group-open:rotate-180">▼</span>
-            </summary>
-            <p class="mt-4 text-sm leading-7 text-slate-600">
-              Simply search for your desired sport and location, select an available time slot, and confirm your booking through our platform or mobile app. You will receive an instant confirmation.
-            </p>
-          </details>
-          <details class="group rounded-2xl border border-slate-200 bg-slate-50 p-5 open:bg-white open:shadow-md transition-all">
-            <summary class="flex cursor-pointer items-center justify-between font-bold text-slate-900">
-              Is CombolojoSPORT free to use?
-              <span class="transition group-open:rotate-180">▼</span>
-            </summary>
-            <p class="mt-4 text-sm leading-7 text-slate-600">
-              Yes, creating an account and browsing venues is completely free for players. You only pay for the venue you book. Venue owners pay a small commission for bookings made through the platform.
-            </p>
-          </details>
-          <details class="group rounded-2xl border border-slate-200 bg-slate-50 p-5 open:bg-white open:shadow-md transition-all">
-            <summary class="flex cursor-pointer items-center justify-between font-bold text-slate-900">
-              How can I list my venue?
-              <span class="transition group-open:rotate-180">▼</span>
-            </summary>
-            <p class="mt-4 text-sm leading-7 text-slate-600">
-              We are always looking for partner venues! Click the "Download App" or "Register Venue" button, fill out the partnership form, and our team will contact you to set up your venue profile.
-            </p>
-          </details>
+
+        <div class="mt-10 space-y-3.5">
+          <div
+            v-for="(faq, index) in faqs"
+            :key="faq.q"
+            class="overflow-hidden rounded-2xl border bg-white transition-all"
+            :class="openFaq === index ? 'border-emerald-300 shadow-md' : 'border-slate-200'"
+          >
+            <button
+              type="button"
+              class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-bold text-slate-900"
+              :aria-expanded="openFaq === index"
+              @click="toggleFaq(index)"
+            >
+              <span class="text-sm sm:text-base">{{ faq.q }}</span>
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors"
+                :class="openFaq === index ? 'bg-[#16A34A] text-white' : 'bg-slate-100 text-slate-600'"
+              >
+                <Icon
+                  name="lucide:chevron-down"
+                  class="h-4 w-4 transition-transform duration-200"
+                  :class="{ 'rotate-180': openFaq === index }"
+                />
+              </span>
+            </button>
+            <div v-if="openFaq === index" class="border-t border-slate-100 px-6 pb-5 pt-3 text-sm leading-7 text-slate-600">
+              {{ faq.a }}
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================
-         14. FINAL CTA
+         13. FINAL CTA
     ====================================================== -->
-
-    <section class="px-4 py-16 sm:px-6 lg:px-8">
+    <section class="bg-white px-4 py-16 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-7xl">
         <div class="cta-section relative overflow-hidden rounded-[2rem] bg-[#a8ff3e] px-6 py-16 text-[#0b1f16] shadow-2xl shadow-emerald-950/15 sm:px-10 lg:px-16">
-          <div class="absolute inset-0 bg-gradient-to-br from-[#a8ff3e] via-[#a8ff3e] to-[#96ee2b]"></div>
-          <div class="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/20 blur-3xl"></div>
-          <div class="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-emerald-900/10 blur-3xl"></div>
-          <div class="absolute -right-5 -top-20 hidden h-60 w-60 rounded-full border-2 border-emerald-950/20 lg:block"></div>
-          <div class="absolute -bottom-24 right-8 hidden h-72 w-72 rounded-full border-2 border-emerald-950/20 lg:block"></div>
+          <div class="absolute inset-0 bg-gradient-to-br from-[#a8ff3e] via-[#a8ff3e] to-[#96ee2b]" />
+          <div class="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/25 blur-3xl" />
+          <div class="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-emerald-900/10 blur-3xl" />
+          <div class="absolute -right-5 -top-20 hidden h-60 w-60 rounded-full border-2 border-emerald-950/20 lg:block" />
+          <div class="absolute -bottom-24 right-8 hidden h-72 w-72 rounded-full border-2 border-emerald-950/20 lg:block" />
+
           <div class="relative z-10 text-center">
             <p class="text-xs font-black uppercase tracking-[0.2em] text-emerald-950/75">Ready to play?</p>
             <h2 class="mt-3 text-3xl font-black uppercase text-[#0b1f16] sm:text-4xl lg:text-5xl">Your next game is waiting.</h2>
@@ -824,33 +932,34 @@ function registerVenue() {
               Find a venue, discover a game and start your next sports experience with CombolojoSPORT.
             </p>
             <div class="mt-8 flex flex-wrap justify-center gap-4">
-              <button type="button" class="rounded-xl bg-[#0b1f16] px-7 py-3.5 text-sm font-black text-[#a8ff3e] shadow-xl shadow-emerald-950/20 transition duration-300 hover:-translate-y-1 hover:bg-[#173324]" @click="exploreVenues">
-                ⚽ Explore Venues
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-full bg-[#0b1f16] px-7 py-3.5 text-sm font-black text-[#a8ff3e] shadow-xl shadow-emerald-950/20 transition duration-300 hover:-translate-y-0.5 hover:bg-[#173324]"
+                @click="exploreVenues"
+              >
+                <Icon name="lucide:compass" class="h-4 w-4" />
+                <span>Explore Venues</span>
               </button>
-              <button type="button" class="rounded-xl border border-white/80 bg-white px-7 py-3.5 text-sm font-black text-[#0b1f16] shadow-lg shadow-emerald-950/10 transition duration-300 hover:-translate-y-1 hover:bg-slate-50" @click="registerVenue">
-                📱 Download App
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white px-7 py-3.5 text-sm font-black text-[#0b1f16] shadow-lg shadow-emerald-950/10 transition duration-300 hover:-translate-y-0.5 hover:bg-slate-50"
+                @click="registerVenue"
+              >
+                <Icon name="lucide:smartphone" class="h-4 w-4" />
+                <span>Download App</span>
               </button>
             </div>
           </div>
         </div>
       </div>
     </section>
-
   </div>
 </template>
 
 <style scoped>
-/* =========================================================
-   ABOUT PAGE CUSTOM CSS
-========================================================= */
-
 .about-page {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
-
-/* =========================================================
-   HERO
-========================================================= */
 
 .about-hero {
   isolation: isolate;
@@ -859,12 +968,8 @@ function registerVenue() {
 .hero-background {
   object-position: center center;
   transform: scale(1.01);
-  filter: saturate(1.02) contrast(1.02);
+  filter: saturate(1.04) contrast(1.04);
   transition: transform 0.8s ease, filter 0.5s ease;
-}
-
-.hero-neutral-overlay {
-  background: rgba(0, 0, 0, 0.30);
 }
 
 .hero-title {
@@ -875,36 +980,27 @@ function registerVenue() {
   animation: heroBadgeIn 0.7s ease-out both;
 }
 
-/* =========================================================
-   HERO ANIMATIONS
-========================================================= */
-
 @keyframes heroTitleIn {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes heroBadgeIn {
-  from { opacity: 0; transform: translateY(15px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-
-/* =========================================================
-   SCROLL INDICATOR
-========================================================= */
-
-.scroll-arrow {
-  animation: scrollArrow 1.5s ease-in-out infinite;
-}
-
-@keyframes scrollArrow {
-  0%, 100% { transform: translateY(0); opacity: 0.5; }
-  50% { transform: translateY(6px); opacity: 1; }
-}
-
-/* =========================================================
-   CARDS & INTERACTIONS
-========================================================= */
 
 .stat-card,
 .feature-card,
@@ -916,56 +1012,24 @@ function registerVenue() {
   will-change: transform;
 }
 
-/* =========================================================
-   IMAGE EFFECTS
-========================================================= */
-
 .about-image-wrapper {
   transform: translateZ(0);
 }
 
-.about-image {
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s ease;
-}
-
-.about-image-wrapper:hover .about-image {
-  transform: scale(1.045);
-  filter: saturate(1.08);
-}
-
+.about-image,
 .ecosystem-image {
   transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s ease;
 }
 
+.about-image-wrapper:hover .about-image,
 .ecosystem-image:hover {
   transform: scale(1.04);
-  filter: saturate(1.08);
-}
-
-/* =========================================================
-   FEATURE ICON
-========================================================= */
-
-.feature-icon {
-  min-width: 52px;
-  min-height: 52px;
-}
-
-/* =========================================================
-   TAB
-========================================================= */
-
-.ecosystem-tab {
-  position: relative;
+  filter: saturate(1.06);
 }
 
 .ecosystem-tab:active {
   transform: scale(0.97);
 }
-
-/* =========================================================
-   BUTTONS
-========================================================= */
 
 .primary-button,
 .secondary-button {
@@ -978,7 +1042,7 @@ function registerVenue() {
   position: absolute;
   inset: 0;
   content: '';
-  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.12) 50%, transparent 80%);
+  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.14) 50%, transparent 80%);
   transform: translateX(-120%);
   transition: transform 0.6s ease;
 }
@@ -988,66 +1052,20 @@ function registerVenue() {
   transform: translateX(120%);
 }
 
-/* =========================================================
-   CTA
-========================================================= */
-
 .cta-section {
   isolation: isolate;
 }
 
-.cta-section::before {
-  position: absolute;
-  inset: 0;
-  content: '';
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 15% 30%, rgba(16, 185, 129, 0.08), transparent 28%),
-    radial-gradient(circle at 85% 70%, rgba(132, 204, 22, 0.06), transparent 25%);
-}
-
-/* =========================================================
-   ACCESSIBILITY
-========================================================= */
-
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #10b981;
+  outline: 2px solid #16a34a;
   outline-offset: 3px;
 }
 
-/* =========================================================
-   MOBILE
-========================================================= */
-
-@media (max-width: 640px) {
-  .about-hero { min-height: 600px; }
-  .hero-background { object-position: center center; }
-  .hero-neutral-overlay { background: rgba(0, 0, 0, 0.35); }
-  .hero-title { font-size: 2.5rem; line-height: 1.08; }
-  .about-badge { font-size: 9px; letter-spacing: 0.13em; }
-  .stat-card { padding: 1rem; }
-  .stat-card .text-2xl { font-size: 1.5rem; }
-  .about-image { height: 280px; }
-  .ecosystem-image { height: 280px; }
-}
-
-/* =========================================================
-   TABLET
-========================================================= */
-
-@media (min-width: 641px) and (max-width: 1024px) {
-  .about-hero { min-height: 600px; }
-  .hero-title { font-size: 3.6rem; }
-  .hero-background { object-position: center center; }
-}
-
-/* =========================================================
-   REDUCED MOTION
-========================================================= */
-
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

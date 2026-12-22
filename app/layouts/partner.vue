@@ -13,7 +13,7 @@
 
     <!-- SIDEBAR -->
     <aside
-      class="fixed inset-y-0 left-0 z-50 flex h-screen flex-col border-r border-[#212e3e] bg-[#0b111a] text-white shadow-xl transition-all duration-300 lg:z-30 lg:shadow-none"
+      class="fixed inset-y-0 left-0 z-50 flex h-screen flex-col border-r border-slate-200 bg-white text-slate-800 shadow-xl transition-all duration-300 lg:z-30 lg:shadow-none"
       :class="[
         sidebarExpanded ? 'w-[226px]' : 'w-[82px]',
         mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -21,7 +21,7 @@
     >
       <!-- SIDEBAR HEADER -->
       <div
-        class="relative flex h-[76px] shrink-0 items-center border-b border-white/10"
+        class="relative flex h-[76px] shrink-0 items-center border-b border-slate-200"
         :class="sidebarExpanded ? 'px-5' : 'justify-center px-2'"
       >
         <NuxtLink
@@ -30,13 +30,13 @@
           :class="sidebarExpanded ? 'gap-3' : 'justify-center'"
           @click="closeMobileSidebar"
         >
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#16A34A]/15 text-[#16A34A] ring-1 ring-[#16A34A]/20">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80">
             <Icon name="lucide:activity" class="h-7 w-7" />
           </div>
 
           <div v-if="sidebarExpanded" class="min-w-0 overflow-hidden">
-            <h1 class="whitespace-nowrap text-lg font-black tracking-tight text-white">
-              COMBO<span class="text-[#16A34A]">LOJO</span>
+            <h1 class="whitespace-nowrap text-lg font-black tracking-tight text-slate-900">
+              COMBO<span class="text-emerald-600">LOJO</span>
             </h1>
             <p class="whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
               Partner Portal
@@ -50,7 +50,7 @@
       <div class="custom-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-5">
         <p
           v-if="sidebarExpanded"
-          class="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-500"
+          class="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400"
         >
           Main Menu
         </p>
@@ -64,20 +64,16 @@
             :class="[
               sidebarExpanded ? 'gap-3 px-3 py-3' : 'justify-center px-2 py-3',
               isActive(item.to)
-                ? 'bg-[#16A34A] text-white shadow-lg shadow-emerald-950/20'
-                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/20'
+                : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'
             ]"
             :title="!sidebarExpanded ? item.label : undefined"
             @click="closeMobileSidebar"
           >
-            <span
-              v-if="isActive(item.to)"
-              class="absolute left-0 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-[#a8ff3e]"
-            />
-
             <Icon
               :name="item.icon"
               class="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-105"
+              :class="isActive(item.to) ? 'text-white' : 'text-slate-400 group-hover:text-emerald-600'"
             />
 
             <span v-if="sidebarExpanded" class="min-w-0 flex-1 truncate text-sm font-semibold">
@@ -86,14 +82,15 @@
 
             <span
               v-if="sidebarExpanded && item.badge && item.badge.value > 0"
-              class="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#16A34A] px-1.5 text-[10px] font-black text-white"
+              class="flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-black"
+              :class="isActive(item.to) ? 'bg-white/20 text-white' : 'bg-emerald-500 text-white'"
             >
               {{ item.badge.value }}
             </span>
 
             <span
               v-if="!sidebarExpanded && item.badge && item.badge.value > 0"
-              class="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[#16A34A] ring-2 ring-[#0b111a]"
+              class="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
             />
           </NuxtLink>
         </nav>
@@ -102,7 +99,7 @@
         <div class="my-6">
           <p
             v-if="sidebarExpanded"
-            class="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-500"
+            class="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400"
           >
             Account
           </p>
@@ -116,18 +113,17 @@
               :class="[
                 sidebarExpanded ? 'gap-3 px-3 py-3' : 'justify-center px-2 py-3',
                 isActive(item.to)
-                  ? 'bg-[#16A34A] text-white shadow-lg shadow-emerald-950/20'
-                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                  ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/20'
+                  : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'
               ]"
               :title="!sidebarExpanded ? item.label : undefined"
               @click="closeMobileSidebar"
             >
-              <span
-                v-if="isActive(item.to)"
-                class="absolute left-0 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-[#a8ff3e]"
+              <Icon
+                :name="item.icon"
+                class="h-5 w-5 shrink-0"
+                :class="isActive(item.to) ? 'text-white' : 'text-slate-400 group-hover:text-emerald-600'"
               />
-
-              <Icon :name="item.icon" class="h-5 w-5 shrink-0" />
 
               <span v-if="sidebarExpanded" class="text-sm font-semibold">
                 {{ item.label }}
@@ -138,20 +134,20 @@
       </div>
 
       <!-- SIDEBAR FOOTER -->
-      <div class="shrink-0 border-t border-white/10 p-3">
+      <div class="shrink-0 border-t border-slate-200 p-3">
         <NuxtLink
           to="/partner/my-venue"
-          class="flex items-center rounded-xl bg-[#131c27] transition hover:bg-[#1b2b3b]"
+          class="flex items-center rounded-xl border border-emerald-200/70 bg-emerald-50/70 text-slate-800 transition hover:bg-emerald-50"
           :class="sidebarExpanded ? 'gap-3 px-3 py-3' : 'justify-center px-2 py-3'"
           aria-label="Grow your business by managing your venue"
         >
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-400/15 text-xl text-amber-300">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-xl text-amber-600">
             🏆
           </span>
           <span v-if="sidebarExpanded" class="min-w-0">
-            <span class="block text-xs font-black text-white">Grow Your Business</span>
-            <span class="mt-1 block text-[10px] leading-4 text-slate-400">Manage your venue and reach more players.</span>
-            <span class="mt-2 inline-flex items-center gap-1 rounded-lg bg-[#16A34A] px-2.5 py-1 text-[10px] font-bold text-white">
+            <span class="block text-xs font-black text-slate-900">Grow Your Business</span>
+            <span class="mt-1 block text-[10px] leading-4 text-slate-600">Manage your venue and reach more players.</span>
+            <span class="mt-2 inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white">
               Learn More <Icon name="lucide:arrow-right" class="h-3 w-3" />
             </span>
           </span>

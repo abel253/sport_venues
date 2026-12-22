@@ -1,13 +1,11 @@
 <template>
-  <div class="min-h-screen bg-slate-50 text-slate-800">
-
+  <div class="min-h-screen bg-slate-50 text-slate-800 font-['Noto_Sans_Ethiopic',sans-serif]">
     <!-- ═══════════════════════════════════════════════════
-         HERO — CLEAN SEARCH CARD + RIGHT ALIGNED IMAGE
+         HERO — BALANCED LEFT CONTENT + RIGHT SEARCH CARD
     ═══════════════════════════════════════════════════ -->
     <section
       class="hero-section relative overflow-hidden bg-gradient-to-br from-emerald-950 via-green-900 to-teal-950"
     >
-
       <!-- Background Image -->
       <img
         :src="heroBg"
@@ -20,54 +18,46 @@
 
       <!-- Clean readability overlay -->
       <div
-        class="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-950/82 via-55% to-emerald-950/45"
-      ></div>
+        class="absolute inset-0 bg-gradient-to-r from-[#03160f]/95 via-[#052418]/88 via-55% to-[#041911]/60"
+      />
 
       <!-- Soft decorative blobs -->
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
-
         <div
           class="absolute -right-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-emerald-400/20 blur-3xl"
-        ></div>
-
+        />
         <div
           class="absolute -bottom-40 -left-40 h-[30rem] w-[30rem] rounded-full bg-teal-500/20 blur-3xl"
-        ></div>
-
+        />
         <div
-          class="absolute right-[15%] top-[20%] h-40 w-40 rounded-full bg-green-400/10 blur-3xl"
-        ></div>
-
+          class="absolute right-[15%] top-[20%] h-40 w-40 rounded-full bg-lime-400/10 blur-3xl"
+        />
       </div>
 
       <!-- Content -->
       <div
-        class="relative mx-auto max-w-7xl px-5 pb-20 pt-24 sm:px-8 lg:px-10"
+        class="relative mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:px-8 lg:pb-24 lg:pt-36"
       >
-        <div class="grid items-center gap-12 lg:grid-cols-2">
-
+        <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <!-- LEFT — TEXT -->
-          <div class="relative z-10 max-w-2xl">
-
+          <div class="relative z-10 lg:col-span-7">
             <!-- Badge -->
             <div
-              class="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-300 shadow-lg shadow-emerald-950/20 backdrop-blur-md"
+              class="inline-flex items-center gap-2.5 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-300 shadow-lg shadow-emerald-950/20 backdrop-blur-md"
             >
               <span
-                class="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]"
-              ></span>
-
-              CombolojoSPORT Venues
+                class="h-2 w-2 animate-pulse rounded-full bg-lime-400 shadow-[0_0_12px_rgba(163,230,53,0.9)]"
+              />
+              <span>CombolojoSPORT Venues</span>
             </div>
 
             <!-- Heading -->
             <h1
-              class="mt-6 text-4xl font-black leading-[1.05] tracking-tight text-white drop-shadow-2xl sm:text-5xl lg:text-6xl"
+              class="mt-6 text-4xl font-black leading-[1.06] tracking-tight text-white drop-shadow-2xl sm:text-5xl lg:text-6xl"
             >
               Find the perfect
-
               <span
-                class="block bg-gradient-to-r from-emerald-300 via-green-300 to-teal-400 bg-clip-text text-transparent"
+                class="mt-1 block bg-gradient-to-r from-emerald-300 via-lime-300 to-teal-300 bg-clip-text text-transparent"
               >
                 place to play.
               </span>
@@ -75,7 +65,7 @@
 
             <!-- Description -->
             <p
-              class="mt-6 max-w-xl text-base leading-8 text-emerald-100/90 sm:text-lg"
+              class="mt-5 max-w-xl text-base leading-8 text-emerald-100/90 sm:text-lg"
             >
               Discover sports venues, compare locations and find the right place
               for your next game.
@@ -83,114 +73,89 @@
 
             <!-- Trust badges -->
             <div
-              class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-emerald-200/95"
+              class="mt-6 flex flex-wrap items-center gap-3 text-xs font-semibold text-emerald-100 sm:text-sm"
             >
-              <span class="flex items-center gap-2">
-                <span class="font-black text-emerald-400">✓</span>
+              <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-sm">
+                <Icon name="lucide:check-circle-2" class="h-4 w-4 text-lime-400" />
                 Verified venues
               </span>
-
-              <span class="flex items-center gap-2">
-                <span class="font-black text-emerald-400">✓</span>
+              <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-sm">
+                <Icon name="lucide:check-circle-2" class="h-4 w-4 text-lime-400" />
                 Easy booking
               </span>
-
-              <span class="flex items-center gap-2">
-                <span class="font-black text-emerald-400">✓</span>
+              <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-sm">
+                <Icon name="lucide:check-circle-2" class="h-4 w-4 text-lime-400" />
                 Secure payment
               </span>
             </div>
 
             <!-- Quick stats -->
-            <div class="mt-8 grid max-w-md grid-cols-3 gap-3">
-
+            <div class="mt-8 grid max-w-md grid-cols-3 gap-3.5">
               <div
-                class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 shadow-xl shadow-emerald-950/20 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/15"
+                class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3.5 shadow-xl shadow-emerald-950/20 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/15"
               >
                 <div class="text-2xl font-black text-white">
                   {{ venuesList.length }}+
                 </div>
-
-                <div class="text-xs text-emerald-200/80">
+                <div class="mt-0.5 text-xs font-medium text-emerald-200/85">
                   Venues
                 </div>
               </div>
 
               <div
-                class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 shadow-xl shadow-emerald-950/20 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/15"
+                class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3.5 shadow-xl shadow-emerald-950/20 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/15"
               >
                 <div class="text-2xl font-black text-white">
                   {{ cities.length }}+
                 </div>
-
-                <div class="text-xs text-emerald-200/80">
+                <div class="mt-0.5 text-xs font-medium text-emerald-200/85">
                   Cities
                 </div>
               </div>
 
               <div
-                class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 shadow-xl shadow-emerald-950/20 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/15"
+                class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3.5 shadow-xl shadow-emerald-950/20 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/15"
               >
                 <div class="text-2xl font-black text-white">
                   {{ sports.length }}+
                 </div>
-
-                <div class="text-xs text-emerald-200/80">
+                <div class="mt-0.5 text-xs font-medium text-emerald-200/85">
                   Sports
                 </div>
               </div>
-
             </div>
           </div>
 
           <!-- RIGHT — SEARCH CARD -->
           <div
-            class="relative z-10 flex items-center justify-center lg:justify-end"
+            class="relative z-10 flex items-center justify-center lg:col-span-5 lg:justify-end"
           >
-
             <!-- Outer glass frame -->
             <div
-              class="relative w-full max-w-xl rounded-[2rem] border border-white/30 bg-white/10 p-2 shadow-[0_30px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+              class="relative w-full max-w-lg rounded-[2rem] border border-white/25 bg-white/10 p-2 shadow-[0_30px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl"
             >
-
               <!-- Inner card -->
               <div
                 class="rounded-[1.5rem] bg-white p-6 shadow-2xl sm:p-7"
               >
-
                 <!-- Card header -->
-                <div class="flex items-center gap-3">
-
+                <div class="flex items-center gap-3.5">
                   <div
-                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/30"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#16A34A] to-[#059669] text-white shadow-lg shadow-emerald-600/25"
                   >
-                    <svg
-                      class="h-5 w-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="m21 21-6-6m2-5a7 7 0 1 1 14 0Z"
-                      />
-                    </svg>
+                    <Icon name="lucide:search" class="h-5 w-5" />
                   </div>
 
                   <div>
                     <p
-                      class="text-xs font-bold uppercase tracking-wider text-emerald-600"
+                      class="text-xs font-bold uppercase tracking-wider text-[#16A34A]"
                     >
                       Quick Search
                     </p>
-
                     <h2 class="text-xl font-black text-slate-900">
                       Find a venue
                     </h2>
                   </div>
-
                 </div>
 
                 <p class="mt-3 text-sm text-slate-500">
@@ -199,39 +164,26 @@
 
                 <!-- Search -->
                 <div class="relative mt-5">
-
-                  <svg
-                    class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="m21 21-6-6m2-5a7 7 0 1 1 14 0Z"
-                    />
-                  </svg>
-
+                  <Icon
+                    name="lucide:search"
+                    class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  />
                   <input
                     v-model="searchQuery"
                     type="text"
                     placeholder="Search venue, city, sub city..."
-                    class="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-sm font-medium outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-11 pr-4 text-sm font-medium text-slate-800 outline-none transition focus:border-[#16A34A] focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
                   />
                 </div>
 
                 <!-- City + Sport -->
                 <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-
                   <select
                     v-model="selectedCity"
                     @change="selectedSubCity = ''"
-                    class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-semibold text-slate-600 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3.5 text-sm font-semibold text-slate-700 outline-none transition focus:border-[#16A34A] focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
                   >
                     <option value="">All Cities</option>
-
                     <option
                       v-for="city in cities"
                       :key="city"
@@ -243,10 +195,9 @@
 
                   <select
                     v-model="selectedSport"
-                    class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-semibold text-slate-600 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3.5 text-sm font-semibold text-slate-700 outline-none transition focus:border-[#16A34A] focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
                   >
                     <option value="">All Sports</option>
-
                     <option
                       v-for="sport in sports"
                       :key="sport"
@@ -255,7 +206,6 @@
                       {{ sport }}
                     </option>
                   </select>
-
                 </div>
 
                 <!-- Addis Sub City -->
@@ -265,10 +215,9 @@
                 >
                   <select
                     v-model="selectedSubCity"
-                    class="w-full rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-semibold text-emerald-800 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                    class="w-full rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3.5 text-sm font-semibold text-emerald-800 outline-none transition focus:border-[#16A34A] focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
                   >
                     <option value="">All Sub Cities</option>
-
                     <option
                       v-for="subCity in subCities"
                       :key="subCity"
@@ -282,30 +231,15 @@
                 <!-- Search Button -->
                 <button
                   type="button"
-                  class="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-4 text-sm font-black text-white shadow-xl shadow-emerald-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:from-emerald-500 hover:to-teal-500 hover:shadow-2xl hover:shadow-emerald-500/40 active:translate-y-0"
+                  class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#16A34A] to-[#059669] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-[#15803D] hover:to-[#047857] hover:shadow-xl active:translate-y-0"
                   @click="scrollToVenues"
                 >
-                  <svg
-                    class="h-5 w-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="m21 21-6-6m2-5a7 7 0 1 1 14 0Z"
-                    />
-                  </svg>
-
-                  Find Venues
+                  <Icon name="lucide:search" class="h-4 w-4" />
+                  <span>Find Venues</span>
                 </button>
-
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </section>
@@ -314,33 +248,29 @@
          QUICK SPORT FILTERS
     ═══════════════════════════════════════════════════ -->
     <section class="border-b border-slate-200 bg-white">
-      <div class="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-10">
-
+      <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div
           class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
         >
-
-          <div>
+          <div class="shrink-0">
             <p
-              class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-600"
+              class="text-xs font-bold uppercase tracking-[0.16em] text-[#16A34A]"
             >
               Browse by sport
             </p>
-
-            <h2 class="mt-1 text-lg font-black text-slate-900">
+            <h2 class="mt-0.5 text-lg font-black text-slate-900">
               What do you want to play?
             </h2>
           </div>
 
-          <div class="flex gap-2 overflow-x-auto pb-1">
-
+          <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              class="whitespace-nowrap rounded-xl border px-4 py-2.5 text-xs font-bold transition"
+              class="whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition"
               :class="
                 !activeSport && !selectedSport
-                  ? 'border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-300'
+                  ? 'border-[#16A34A] bg-[#16A34A] text-white shadow-md shadow-emerald-600/20'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-[#15803D]'
               "
               @click="clearSportFilter"
             >
@@ -351,17 +281,16 @@
               v-for="sport in sports"
               :key="sport"
               type="button"
-              class="whitespace-nowrap rounded-xl border px-4 py-2.5 text-xs font-bold transition"
+              class="whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition"
               :class="
                 (activeSport === sport || selectedSport === sport)
-                  ? 'border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700'
+                  ? 'border-[#16A34A] bg-[#16A34A] text-white shadow-md shadow-emerald-600/20'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-[#15803D]'
               "
               @click="selectSport(sport)"
             >
               {{ sport }}
             </button>
-
           </div>
         </div>
       </div>
@@ -372,38 +301,34 @@
     ═══════════════════════════════════════════════════ -->
     <section
       id="all-venues"
-      class="px-5 py-20 sm:px-8 lg:px-10"
+      class="px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
       <div class="mx-auto max-w-7xl">
-
         <!-- Heading -->
         <div
           class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
         >
-
           <div>
             <p
-              class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600"
+              class="text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]"
             >
               Discover
             </p>
-
             <h2
               class="mt-2 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl"
             >
               All Sports Venues
             </h2>
-
             <p class="mt-2 text-sm text-slate-500">
               Find a place that fits your next game.
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-
+          <div class="flex flex-wrap items-center gap-2.5">
             <span
-              class="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700"
+              class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-[#15803D]"
             >
+              <Icon name="lucide:map-pin" class="h-3.5 w-3.5" />
               {{ filteredVenues.length }} venues found
             </span>
 
@@ -416,12 +341,12 @@
                 activeSport
               "
               type="button"
-              class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-600"
+              class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:text-[#16A34A]"
               @click="clearFilters"
             >
+              <Icon name="lucide:x" class="h-3.5 w-3.5" />
               Clear Filters
             </button>
-
           </div>
         </div>
 
@@ -435,28 +360,26 @@
           "
           class="mt-6 flex flex-wrap gap-2"
         >
-
           <span
             v-if="selectedCity"
-            class="rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white"
+            class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white"
           >
             City: {{ selectedCity }}
           </span>
 
           <span
             v-if="selectedSubCity"
-            class="rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[#16A34A] px-3.5 py-1.5 text-xs font-bold text-white"
           >
             Sub City: {{ selectedSubCity }}
           </span>
 
           <span
             v-if="selectedSport || activeSport"
-            class="rounded-full bg-blue-600 px-4 py-2 text-xs font-bold text-white"
+            class="inline-flex items-center gap-1.5 rounded-full bg-emerald-900 px-3.5 py-1.5 text-xs font-bold text-lime-300"
           >
             Sport: {{ selectedSport || activeSport }}
           </span>
-
         </div>
 
         <!-- Loading -->
@@ -467,16 +390,15 @@
           <div
             v-for="n in 6"
             :key="n"
-            class="animate-pulse overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white"
+            class="animate-pulse overflow-hidden rounded-3xl border border-slate-200 bg-white"
           >
             <div
-              class="h-60 bg-gradient-to-br from-slate-200 to-slate-300"
-            ></div>
-
-            <div class="p-5">
-              <div class="h-5 w-2/3 rounded bg-slate-200"></div>
-              <div class="mt-3 h-4 w-1/2 rounded bg-slate-200"></div>
-              <div class="mt-5 h-10 w-full rounded-xl bg-slate-200"></div>
+              class="h-56 bg-gradient-to-br from-slate-200 to-slate-300"
+            />
+            <div class="p-6">
+              <div class="h-5 w-2/3 rounded bg-slate-200" />
+              <div class="mt-3 h-4 w-1/2 rounded bg-slate-200" />
+              <div class="mt-5 h-12 w-full rounded-xl bg-slate-200" />
             </div>
           </div>
         </div>
@@ -487,9 +409,9 @@
           class="mt-10 rounded-3xl border border-rose-200 bg-rose-50 px-6 py-16 text-center"
         >
           <div
-            class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm"
+            class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-rose-500 shadow-sm"
           >
-            ⚠️
+            <Icon name="lucide:alert-triangle" class="h-7 w-7" />
           </div>
 
           <h3 class="mt-5 text-lg font-black text-rose-700">
@@ -502,7 +424,7 @@
 
           <button
             type="button"
-            class="mt-6 rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white hover:bg-rose-500"
+            class="mt-6 rounded-full bg-rose-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-rose-500"
             @click="refresh"
           >
             Try Again
@@ -515,9 +437,9 @@
           class="mt-10 rounded-3xl border border-slate-200 bg-white px-6 py-20 text-center shadow-sm"
         >
           <div
-            class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-2xl"
+            class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-[#16A34A]"
           >
-            ⚽
+            <Icon name="lucide:search-x" class="h-7 w-7" />
           </div>
 
           <h3 class="mt-5 text-xl font-black text-slate-900">
@@ -530,7 +452,7 @@
 
           <button
             type="button"
-            class="mt-6 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-600"
+            class="mt-6 rounded-full bg-slate-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-[#16A34A]"
             @click="clearFilters"
           >
             Show All Venues
@@ -542,39 +464,34 @@
           v-else
           class="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3"
         >
-
           <article
             v-for="venue in filteredVenues"
             :key="venue.id"
-            class="public-module-card group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:border-emerald-300 hover:shadow-2xl hover:shadow-emerald-500/20"
+            class="public-module-card group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-950/10"
           >
-
             <!-- Image -->
-            <div class="relative h-60 overflow-hidden bg-slate-100">
-
+            <div class="relative h-56 shrink-0 overflow-hidden bg-slate-100">
               <img
                 :src="getVenueImage(venue)"
                 :alt="venue.name"
                 loading="lazy"
                 decoding="async"
-                class="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 @error="handleImageError"
               />
 
               <div
-                class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
-              ></div>
+                class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"
+              />
 
-              <!-- Sports badges -->
+              <!-- Sport Type Badges -->
               <div
                 class="absolute left-4 top-4 flex flex-wrap gap-1.5"
               >
                 <span
-                  v-for="sport in formatSportArray(
-                    venue.sport_types || venue.sport_type
-                  ).slice(0, 3)"
+                  v-for="sport in getVenueSports(venue).slice(0, 3)"
                   :key="sport"
-                  class="rounded-lg bg-white/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-800 shadow-md backdrop-blur"
+                  class="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-800 shadow-sm backdrop-blur"
                 >
                   {{ sport }}
                 </span>
@@ -582,121 +499,119 @@
 
               <!-- Rating -->
               <div
-                class="absolute right-4 top-4 flex items-center gap-1 rounded-xl bg-white/95 px-2 py-1.5 text-xs font-black text-amber-600 shadow-md backdrop-blur"
+                class="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-black text-amber-600 shadow-sm backdrop-blur"
               >
-                ★ {{ venue.rating || '4.8' }}
+                <Icon name="lucide:star" class="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                <span>{{ venue.rating || '4.8' }}</span>
               </div>
+            </div>
 
-              <!-- Info -->
-              <div
-                class="absolute bottom-4 left-4 right-4 text-white"
-              >
+            <!-- Content (Aligned flex-1 column) -->
+            <div class="flex flex-1 flex-col justify-between p-5 sm:p-6">
+              <div>
+                <!-- Venue Name & Location -->
                 <h3
-                  class="line-clamp-1 text-xl font-black drop-shadow-lg"
+                  class="line-clamp-1 text-lg font-black text-slate-900 transition group-hover:text-[#16A34A]"
                 >
                   {{ venue.name }}
                 </h3>
 
-                <div
-                  class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-white/90"
-                >
-                  <span>
-                    📍 {{ venue.location || 'Location' }}
-                  </span>
+                <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                  <Icon name="lucide:map-pin" class="h-3.5 w-3.5 shrink-0 text-[#16A34A]" />
+                  <span class="line-clamp-1">{{ getVenueLocation(venue) }}</span>
+                </p>
 
-                  <span v-if="venue.city">
-                    • {{ venue.city }}
-                  </span>
-
-                  <span v-if="getVenueSubCity(venue)">
-                    • {{ getVenueSubCity(venue) }}
-                  </span>
-                </div>
-              </div>
-
-            </div>
-
-            <!-- Content -->
-            <div class="p-5">
-
-              <div
-                class="flex items-end justify-between gap-4"
-              >
-
-                <div>
-                  <div class="text-xs font-semibold text-slate-400">
-                    Starting from
-                  </div>
-
-                  <div class="mt-1">
-                    <span
-                      class="text-2xl font-black text-slate-900"
-                    >
-                      {{ venue.price_per_hour || '—' }}
-                    </span>
-
-                    <span
-                      class="ml-1 text-xs font-bold text-emerald-600"
-                    >
-                      ETB
-                    </span>
-
-                    <span class="ml-1 text-xs text-slate-400">
-                      / hour
-                    </span>
-                  </div>
-                </div>
-
-                <div
-                  class="rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 px-3 py-2 text-center ring-1 ring-emerald-100"
-                >
-                  <div
-                    class="text-[10px] font-bold uppercase text-emerald-600"
-                  >
-                    Status
-                  </div>
-
-                  <div
-                    class="mt-0.5 flex items-center gap-1 text-xs font-black text-emerald-700"
-                  >
-                    <span
-                      class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"
-                    ></span>
-
-                    Available
-                  </div>
-                </div>
-
-              </div>
-
-              <!-- Actions -->
-              <div class="mt-5 flex items-center gap-3">
-
-                <NuxtLink
-                  :to="`/venues/${venue.id}`"
-                  class="group/btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-black text-white transition-all hover:bg-gradient-to-r hover:from-emerald-600 hover:to-teal-600 hover:shadow-lg hover:shadow-emerald-500/30"
-                >
-                  View Details
-
+                <!-- Sport Type Row -->
+                <div class="mt-3.5 flex flex-wrap items-center gap-1.5">
                   <span
-                    class="transition-transform group-hover/btn:translate-x-1"
+                    v-for="sport in getVenueSports(venue).slice(0, 3)"
+                    :key="`tag-${sport}`"
+                    class="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-700"
                   >
-                    →
+                    {{ sport }}
                   </span>
-                </NuxtLink>
+                </div>
+              </div>
 
-                <NuxtLink
-                  to="/download-app"
-                  class="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-black text-emerald-700 transition hover:bg-emerald-600 hover:text-white"
-                  title="Download app to book"
+              <!-- Footer Block (Always bottom-aligned) -->
+              <div class="mt-5">
+                <!-- Price per Hour & Availability Status -->
+                <div
+                  class="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/90 p-3.5"
                 >
-                  📱 Book
-                </NuxtLink>
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Price per Hour
+                    </div>
+                    <div class="mt-0.5 flex items-baseline">
+                      <span class="text-xl font-black text-slate-900">
+                        {{ getVenuePrice(venue) }}
+                      </span>
+                      <span class="ml-1 text-xs font-bold text-[#16A34A]">
+                        ETB
+                      </span>
+                      <span class="ml-1 text-[11px] text-slate-400">
+                        / hour
+                      </span>
+                    </div>
+                  </div>
 
+                  <div
+                    class="rounded-xl px-3 py-1.5 text-center ring-1"
+                    :class="
+                      getAvailability(venue).available
+                        ? 'bg-emerald-50 ring-emerald-200/80'
+                        : 'bg-rose-50 ring-rose-200/80'
+                    "
+                  >
+                    <div
+                      class="text-[9px] font-bold uppercase tracking-wider"
+                      :class="getAvailability(venue).available ? 'text-emerald-600' : 'text-rose-600'"
+                    >
+                      Availability
+                    </div>
+                    <div
+                      class="mt-0.5 flex items-center justify-center gap-1.5 text-xs font-black"
+                      :class="getAvailability(venue).available ? 'text-emerald-700' : 'text-rose-700'"
+                    >
+                      <span
+                        class="h-1.5 w-1.5 rounded-full"
+                        :class="
+                          getAvailability(venue).available
+                            ? 'animate-pulse bg-emerald-500'
+                            : 'bg-rose-500'
+                        "
+                      />
+                      {{ getAvailability(venue).label }}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-4 flex items-center gap-2.5">
+                  <NuxtLink
+                    :to="`/venues/${venue.id}`"
+                    class="group/btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-bold text-white transition-all hover:bg-gradient-to-r hover:from-[#16A34A] hover:to-[#059669] hover:shadow-lg hover:shadow-emerald-600/20"
+                  >
+                    <span>View Details</span>
+                    <Icon
+                      name="lucide:arrow-right"
+                      class="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-1"
+                    />
+                  </NuxtLink>
+
+                  <NuxtLink
+                    to="/download-app"
+                    class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-[#15803D] transition hover:bg-[#16A34A] hover:text-white"
+                    title="Download app to book"
+                  >
+                    <Icon name="lucide:smartphone" class="h-3.5 w-3.5" />
+                    <span>Book</span>
+                  </NuxtLink>
+                </div>
               </div>
             </div>
           </article>
-
         </div>
       </div>
     </section>
@@ -705,52 +620,42 @@
          HOW IT WORKS
     ═══════════════════════════════════════════════════ -->
     <section
-      class="border-y border-slate-200 bg-white px-5 py-20 sm:px-8 lg:px-10"
+      class="border-y border-slate-200 bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
       <div class="mx-auto max-w-7xl">
-
         <div class="mx-auto max-w-2xl text-center">
-
           <p
-            class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600"
+            class="text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]"
           >
             Simple Booking
           </p>
-
           <h2
-            class="mt-3 text-3xl font-black text-slate-900 sm:text-4xl"
+            class="mt-2 text-3xl font-black text-slate-900 sm:text-4xl"
           >
             From search to game in simple steps
           </h2>
-
-          <p class="mt-4 text-sm leading-7 text-slate-500">
+          <p class="mt-3 text-sm leading-7 text-slate-500">
             Find a venue, choose your preferred time and get ready to play.
           </p>
-
         </div>
 
         <div
-          class="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4"
+          class="relative mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4"
         >
-
           <div
             v-for="step in steps"
             :key="step.number"
-            class="public-module-card group relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-emerald-300 hover:bg-white hover:shadow-xl"
+            class="public-module-card group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-slate-50/70 p-7 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-300 hover:bg-white hover:shadow-xl"
           >
-
             <div
-              class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br from-emerald-100 to-teal-100 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-            ></div>
+              class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br from-emerald-100 to-lime-100 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            />
 
-            <div
-              class="relative flex items-center justify-between"
-            >
-
+            <div class="relative flex items-center justify-between">
               <div
-                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-2xl font-black text-white shadow-lg shadow-emerald-500/30 transition group-hover:scale-110"
+                class="flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-[#16A34A] to-[#059669] text-white shadow-lg shadow-emerald-600/25 transition group-hover:scale-110"
               >
-                {{ step.icon }}
+                <Icon :name="getStepIcon(step.number)" class="h-6 w-6" />
               </div>
 
               <span
@@ -758,79 +663,69 @@
               >
                 {{ step.number }}
               </span>
-
             </div>
 
-            <h3
-              class="relative mt-7 text-xl font-black text-slate-900"
-            >
+            <h3 class="relative mt-6 text-xl font-black text-slate-900">
               {{ step.title }}
             </h3>
 
-            <p
-              class="relative mt-3 text-sm leading-7 text-slate-500"
-            >
+            <p class="relative mt-2.5 text-sm leading-6 text-slate-500">
               {{ step.desc }}
             </p>
-
           </div>
-
         </div>
       </div>
     </section>
 
     <!-- ═══════════════════════════════════════════════════
-         WHY COMBOLOJO
+         WHY COMBOLOJO (BALANCED CENTERED BANNER)
     ═══════════════════════════════════════════════════ -->
     <section
-      class="bg-slate-50 px-5 py-20 sm:px-8 lg:px-10"
+      class="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
-      <div
-        class="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2"
-      >
+      <div class="mx-auto max-w-5xl">
+        <div
+          class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#062116] via-[#064E3B] to-[#04140d] px-6 py-14 text-center text-white shadow-2xl shadow-emerald-950/15 sm:px-12"
+        >
+          <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" />
+          <div class="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-lime-400/15 blur-3xl" />
 
-        <div>
+          <div class="relative z-10 mx-auto max-w-2xl">
+            <p
+              class="text-xs font-bold uppercase tracking-[0.18em] text-lime-300"
+            >
+              Why CombolojoSPORT
+            </p>
 
-          <p
-            class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600"
-          >
-            Why CombolojoSPORT
-          </p>
+            <h2
+              class="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl"
+            >
+              Built for sports lovers and venue owners
+            </h2>
 
-          <h2
-            class="mt-3 text-3xl font-black text-slate-900 sm:text-4xl"
-          >
-            Built for sports lovers and venue owners
-          </h2>
-
-          <p
-            class="mt-4 text-sm leading-7 text-slate-500"
-          >
-            We connect sports fans with quality sports venues across Ethiopia.
-          </p>
-
+            <p
+              class="mt-4 text-sm leading-7 text-emerald-100/90 sm:text-base"
+            >
+              We connect sports fans with quality sports venues across Ethiopia.
+            </p>
+          </div>
         </div>
-
       </div>
     </section>
-
   </div>
 </template>
 
 <script setup lang="ts">
-
 import { ref, computed } from 'vue'
 
 /* =========================================================
    HERO IMAGE
 ========================================================= */
-
 import heroBg from '~/assets/images/images.jpg'
 
 /* =========================================================
    SEO
 ========================================================= */
-
 useHead({
   title: 'Venues - CombolojoSPORT',
   meta: [
@@ -845,7 +740,6 @@ useHead({
 /* =========================================================
    API CONFIG
 ========================================================= */
-
 const config = useRuntimeConfig()
 
 const API_BASE = computed(
@@ -855,7 +749,6 @@ const API_BASE = computed(
 /* =========================================================
    FILTER STATE
 ========================================================= */
-
 const searchQuery = ref('')
 const selectedCity = ref('')
 const selectedSubCity = ref('')
@@ -865,14 +758,12 @@ const activeSport = ref('')
 /* =========================================================
    PLACEHOLDER IMAGE
 ========================================================= */
-
 const placeholderSvg =
   'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect fill=%22%23e2e8f0%22 width=%22400%22 height=%22300%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2224%22 fill=%22%2394a3b8%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EVenue%3C/text%3E%3C/svg%3E'
 
 /* =========================================================
    FETCH VENUES
 ========================================================= */
-
 const {
   data: rawResponse,
   pending,
@@ -883,17 +774,13 @@ const {
   () => $fetch(`${API_BASE.value}/venues`),
   {
     lazy: true,
-
     getCachedData: (key) => {
       const cached = useNuxtData(key).data.value
-
       if (cached) {
         return cached
       }
-
       return undefined
     },
-
     default: () => null,
   }
 )
@@ -901,9 +788,7 @@ const {
 /* =========================================================
    VENUES LIST
 ========================================================= */
-
 const venuesList = computed<any[]>(() => {
-
   if (!rawResponse.value) {
     return []
   }
@@ -944,11 +829,8 @@ function isApprovedVenue(venue: any): boolean {
 /* =========================================================
    HERO ERROR
 ========================================================= */
-
 function onHeroError(event: Event) {
-
   const target = event.target as HTMLImageElement
-
   if (target) {
     target.style.opacity = '0'
   }
@@ -957,9 +839,7 @@ function onHeroError(event: Event) {
 /* =========================================================
    FORMAT SPORTS
 ========================================================= */
-
 function formatSportArray(data: any): string[] {
-
   if (!data) {
     return []
   }
@@ -971,7 +851,6 @@ function formatSportArray(data: any): string[] {
   }
 
   try {
-
     const parsed = JSON.parse(data)
 
     if (Array.isArray(parsed)) {
@@ -983,9 +862,7 @@ function formatSportArray(data: any): string[] {
     return parsed
       ? [String(parsed).trim()]
       : []
-
   } catch {
-
     return String(data)
       .split(',')
       .map((item) => item.trim())
@@ -996,9 +873,7 @@ function formatSportArray(data: any): string[] {
 /* =========================================================
    SUB CITY
 ========================================================= */
-
 function getVenueSubCity(venue: any): string {
-
   return (
     venue.sub_city ||
     venue.subcity ||
@@ -1009,12 +884,59 @@ function getVenueSubCity(venue: any): string {
   )
 }
 
+function getVenueLocation(venue: any): string {
+  const parts: string[] = []
+  const seen = new Set<string>()
+
+  for (const raw of [venue?.location, getVenueSubCity(venue), venue?.city]) {
+    const val = String(raw || '').trim()
+    const key = normalize(val)
+    if (val && !seen.has(key)) {
+      seen.add(key)
+      parts.push(val)
+    }
+  }
+
+  return parts.length > 0 ? parts.join(' • ') : 'Addis Ababa'
+}
+
+function getVenueSports(venue: any): string[] {
+  const sports = formatSportArray(
+    venue?.sport_types || venue?.sport_type || venue?.sport
+  )
+  return sports.length > 0 ? sports : ['Sports']
+}
+
+function getVenuePrice(venue: any): string {
+  const raw = venue?.price_per_hour ?? venue?.price ?? venue?.hourly_rate
+  if (raw === null || raw === undefined || raw === '') return '—'
+  const num = Number(raw)
+  return Number.isFinite(num) ? num.toLocaleString() : String(raw)
+}
+
+function getAvailability(venue: any): { label: string; available: boolean } {
+  const rawStatus = normalize(
+    venue?.availability_status ?? venue?.status ?? ''
+  )
+
+  if (
+    venue?.is_available === false ||
+    venue?.available === false ||
+    venue?.is_active === false ||
+    ['unavailable', 'booked', 'closed', 'inactive', 'maintenance'].includes(rawStatus)
+  ) {
+    if (rawStatus === 'booked') return { label: 'Booked', available: false }
+    if (rawStatus === 'maintenance') return { label: 'Maintenance', available: false }
+    return { label: 'Unavailable', available: false }
+  }
+
+  return { label: 'Available', available: true }
+}
+
 /* =========================================================
    NORMALIZE
 ========================================================= */
-
 function normalize(value: any): string {
-
   return String(value || '')
     .trim()
     .toLowerCase()
@@ -1023,9 +945,7 @@ function normalize(value: any): string {
 /* =========================================================
    VENUE IMAGE
 ========================================================= */
-
 function getVenueImage(venue: any) {
-
   if (!venue) {
     return placeholderSvg
   }
@@ -1057,11 +977,8 @@ function getVenueImage(venue: any) {
 /* =========================================================
    IMAGE ERROR
 ========================================================= */
-
 function handleImageError(event: Event) {
-
   const target = event.target as HTMLImageElement
-
   if (target) {
     target.src = placeholderSvg
   }
@@ -1070,7 +987,6 @@ function handleImageError(event: Event) {
 /* =========================================================
    ETHIOPIAN CITIES
 ========================================================= */
-
 const ethiopianCities = [
   'Addis Ababa',
   'Adama',
@@ -1127,9 +1043,7 @@ const ethiopianCities = [
 /* =========================================================
    CITIES
 ========================================================= */
-
 const cities = computed(() => {
-
   const cityNames = new Map<string, string>()
 
   ;[
@@ -1140,14 +1054,11 @@ const cities = computed(() => {
   ]
     .filter(Boolean)
     .forEach((city) => {
-
       const name = String(city).trim()
       const key = normalize(name)
-
       if (key) {
         cityNames.set(key, name)
       }
-
     })
 
   return Array.from(cityNames.values()).sort(
@@ -1158,7 +1069,6 @@ const cities = computed(() => {
 /* =========================================================
    ADDIS ABABA SUB CITIES
 ========================================================= */
-
 const addisSubCities = [
   'Addis Ketema',
   'Akaki Kality',
@@ -1173,7 +1083,6 @@ const addisSubCities = [
 ]
 
 const subCities = computed(() => {
-
   if (
     normalize(selectedCity.value) !==
     'addis ababa'
@@ -1184,7 +1093,6 @@ const subCities = computed(() => {
   const fromApi = new Set<string>()
 
   venuesList.value.forEach((venue: any) => {
-
     if (
       normalize(venue.city) ===
         'addis ababa' &&
@@ -1194,7 +1102,6 @@ const subCities = computed(() => {
         getVenueSubCity(venue).trim()
       )
     }
-
   })
 
   return fromApi.size > 0
@@ -1205,26 +1112,20 @@ const subCities = computed(() => {
 /* =========================================================
    SPORTS
 ========================================================= */
-
 const sports = computed(() => {
-
   const set = new Set<string>()
 
   venuesList.value.forEach((venue: any) => {
-
     const list = formatSportArray(
       venue.sport_types ||
       venue.sport_type
     )
 
     list.forEach((sport) => {
-
       if (sport) {
         set.add(sport)
       }
-
     })
-
   })
 
   return Array.from(set).sort()
@@ -1233,12 +1134,9 @@ const sports = computed(() => {
 /* =========================================================
    FILTERED VENUES
 ========================================================= */
-
 const filteredVenues = computed(() => {
-
   return venuesList.value.filter(
     (venue: any) => {
-
       const query = normalize(
         searchQuery.value
       )
@@ -1315,16 +1213,11 @@ const filteredVenues = computed(() => {
 /* =========================================================
    FILTER FUNCTIONS
 ========================================================= */
-
 function selectSport(sport: string) {
-
   if (activeSport.value === sport) {
-
     activeSport.value = ''
     selectedSport.value = ''
-
   } else {
-
     activeSport.value = sport
     selectedSport.value = sport
   }
@@ -1333,13 +1226,11 @@ function selectSport(sport: string) {
 }
 
 function clearSportFilter() {
-
   activeSport.value = ''
   selectedSport.value = ''
 }
 
 function clearFilters() {
-
   searchQuery.value = ''
   selectedCity.value = ''
   selectedSubCity.value = ''
@@ -1350,9 +1241,7 @@ function clearFilters() {
 /* =========================================================
    SCROLL
 ========================================================= */
-
 function scrollToVenues() {
-
   document
     .getElementById('all-venues')
     ?.scrollIntoView({
@@ -1364,7 +1253,6 @@ function scrollToVenues() {
 /* =========================================================
    HOW IT WORKS
 ========================================================= */
-
 const steps = [
   {
     number: '01',
@@ -1392,14 +1280,24 @@ const steps = [
   },
 ]
 
+function getStepIcon(stepNumber: string): string {
+  switch (stepNumber) {
+    case '01':
+      return 'lucide:search'
+    case '02':
+      return 'lucide:compass'
+    case '03':
+      return 'lucide:calendar-check'
+    default:
+      return 'lucide:trophy'
+  }
+}
 </script>
 
 <style scoped>
-
 /* =========================================================
    HERO IMAGE
 ========================================================= */
-
 .hero-section {
   isolation: isolate;
 }
@@ -1413,38 +1311,28 @@ const steps = [
     opacity 0.4s ease;
 }
 
-/* Desktop */
 @media (min-width: 1024px) {
-
   .hero-bg-image {
     object-position: 72% center;
   }
-
 }
 
-/* Large desktop */
 @media (min-width: 1280px) {
-
   .hero-bg-image {
     object-position: 78% center;
   }
-
 }
 
-/* Mobile */
 @media (max-width: 767px) {
-
   .hero-bg-image {
     object-position: 65% center;
     transform: scale(1.08);
   }
-
 }
 
 /* =========================================================
    ACCESSIBILITY
 ========================================================= */
-
 button,
 a,
 input,
@@ -1456,16 +1344,14 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgba(16, 185, 129, 0.35);
+  outline: 3px solid rgba(22, 163, 74, 0.35);
   outline-offset: 2px;
 }
 
 /* =========================================================
    REDUCED MOTION
 ========================================================= */
-
 @media (prefers-reduced-motion: reduce) {
-
   .hero-bg-image {
     transition: none;
     transform: none;
@@ -1479,7 +1365,5 @@ select:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
-
 }
-
 </style>
