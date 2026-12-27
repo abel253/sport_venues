@@ -451,6 +451,9 @@ interface UserDetail {
    SETUP
    ═══════════════════════════════════════════ */
 const route = useRoute()
+import { useAdminStore } from '~/stores/admin'
+
+const adminStore = useAdminStore()
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
 
@@ -560,12 +563,7 @@ const loadUser = async () => {
   error.value = ''
 
   try {
-    const response: any = await $fetch(`${apiBase.value}/admin/users/${userId.value}`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
+    const response: any = await adminStore.request('GET', `/admin/users/${userId.value}`)
 
     user.value = response?.data ?? response ?? null
   } catch (err: any) {
@@ -589,15 +587,7 @@ const changeRole = async (role: string) => {
   error.value = ''
 
   try {
-    await $fetch(`${apiBase.value}/admin/users/${user.value.id}/role`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: { role },
-    })
+    await adminStore.request('PATCH', `/admin/users/${user.value.id}/role`, { role })
     user.value.role = role
   } catch (err: any) {
     console.error('Change role error:', err)
@@ -613,15 +603,7 @@ const changeStatus = async (status: 'active' | 'blocked') => {
   error.value = ''
 
   try {
-    await $fetch(`${apiBase.value}/admin/users/${user.value.id}/status`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: { status },
-    })
+    await adminStore.request('PATCH', `/admin/users/${user.value.id}/status`, { status })
     user.value.status = status
     user.value.is_active = status === 'active'
   } catch (err: any) {

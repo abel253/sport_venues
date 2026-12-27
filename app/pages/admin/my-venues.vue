@@ -51,7 +51,10 @@ interface VenueSchedule {
    SETUP
    ═══════════════════════════════════════════ */
 const config = useRuntimeConfig()
+import { useVenuesStore } from '~/stores/venues'
+
 const authStore = useAuthStore()
+const venuesStore = useVenuesStore()
 
 const search = ref('')
 const selectedSubCity = ref('All')
@@ -151,15 +154,7 @@ const loadVenues = async () => {
   isLoading.value = true
   errorMessage.value = ''
   try {
-    const response = await $fetch<any>(`${apiBase.value}/my-venues`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
-
-    const payload = response?.data ?? response
-    const rows = Array.isArray(payload) ? payload : payload?.data || payload?.venues || []
+    const rows = await venuesStore.fetchMyVenues()
     venues.value = Array.isArray(rows) ? rows : []
   } catch (error: any) {
     console.error('Failed to load venues:', error)
@@ -372,14 +367,7 @@ const saveEdit = async () => {
       fd.append('image', editImageFile.value)
     }
 
-    await $fetch(`${apiBase.value}/my-venues/${editingVenue.value.id}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-      body: fd,
-    })
+    await venuesStore.updateMyVenue(editingVenue.value.id, fd)
 
     successMessage.value = 'Venue updated successfully!'
     showEditModal.value = false
@@ -411,12 +399,7 @@ const openSchedule = async (venue: Venue) => {
   scheduleForm.value = []
 
   try {
-    const response = await $fetch<any>(`${apiBase.value}/my-venues/${venue.id}/schedule`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
+    const response = await venuesStore.fetchSchedule(venue.id)
     const rows = response?.data ?? response
     scheduleForm.value = Array.isArray(rows) ? rows : []
   } catch {
@@ -445,15 +428,7 @@ const saveSchedule = async () => {
   successMessage.value = ''
 
   try {
-    await $fetch(`${apiBase.value}/my-venues/${editingVenue.value.id}/schedule`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: { schedule: scheduleForm.value },
-    })
+    await venuesStore.saveSchedule(editingVenue.value.id, { schedule: scheduleForm.value })
 
     successMessage.value = 'Schedule saved successfully!'
     showScheduleModal.value = false
@@ -478,10 +453,7 @@ const dayLabel = (value: string | number) =>
 const deleteVenue = async (id: number | string) => {
   if (!confirm('Are you sure you want to delete this venue?')) return
   try {
-    await $fetch(`${apiBase.value}/my-venues/${id}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-    })
+    await venuesStore.deleteMyVenue(id)
     venues.value = venues.value.filter(v => v.id !== id)
     successMessage.value = 'Venue deleted.'
     setTimeout(() => (successMessage.value = ''), 3000)

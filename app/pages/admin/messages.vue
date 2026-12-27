@@ -35,7 +35,10 @@ interface ContactMessage {
 }
 
 const config = useRuntimeConfig()
+import { useAdminStore } from '~/stores/admin'
+
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 const smasher = useSmasher()
 const unreadMessagesCount = useState<number>('admin-unread-messages', () => 0)
 
@@ -73,12 +76,7 @@ const syncUnreadBadge = () => {
 const fetchMessages = async () => {
   loading.value = true
   try {
-    const res: any = await $fetch(`${apiBase.value}/admin/contact-messages`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
+    const res: any = await adminStore.request('GET', '/admin/contact-messages')
 
     const list = Array.isArray(res)
       ? res
@@ -186,18 +184,7 @@ const updateStatus = async (
 ) => {
   updatingStatus.value = true
   try {
-    const res: any = await $fetch(
-      `${apiBase.value}/admin/contact-messages/${id}/status`,
-      {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${getToken()}`,
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: { status: nextStatus },
-      }
-    )
+    const res: any = await adminStore.request('PATCH', `/admin/contact-messages/${id}/status`, { status: nextStatus })
 
     const target = messages.value.find((m) => m.id === id)
     if (target) target.status = nextStatus
@@ -228,18 +215,7 @@ const submitReply = async () => {
   savingReply.value = true
   try {
     const id = selectedMessage.value.id
-    const res: any = await $fetch(
-      `${apiBase.value}/admin/contact-messages/${id}/reply`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${getToken()}`,
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: { admin_reply: replyText.value.trim() },
-      }
-    )
+    const res: any = await adminStore.request('POST', `/admin/contact-messages/${id}/reply`, { admin_reply: replyText.value.trim() })
 
     const target = messages.value.find((m) => m.id === id)
     if (target) {
@@ -261,16 +237,7 @@ const submitReply = async () => {
 const deleteMessage = async (id: number) => {
   deletingId.value = id
   try {
-    const res: any = await $fetch(
-      `${apiBase.value}/admin/contact-messages/${id}`,
-      {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${getToken()}`,
-          Accept: 'application/json',
-        },
-      }
-    )
+    const res: any = await adminStore.request('DELETE', `/admin/contact-messages/${id}`)
 
     messages.value = messages.value.filter((m) => m.id !== id)
     if (selectedMessage.value?.id === id) closeDetail()

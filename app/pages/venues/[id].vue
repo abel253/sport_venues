@@ -294,6 +294,10 @@ import {
   isPartnerRole,
 } from '~/utils/accountRoles'
 
+import { resolveStorageUrl as resolveCoreStorageUrl } from "~/core/config/storage.config"
+import { parseStringList } from "~/core/utils"
+import { useVenuesStore } from "~/stores/venues"
+
 interface Venue {
   id: number | string
   name: string
@@ -334,6 +338,7 @@ interface Venue {
 
 const route = useRoute()
 const router = useRouter()
+const venuesStore = useVenuesStore()
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
 const smasher = useSmasher()
@@ -411,10 +416,6 @@ onMounted(() => {
   }
 })
 
-const API_BASE = computed(() =>
-  String(config.public.apiBase || 'http://127.0.0.1:8000/api').replace(/\/+$/, '')
-)
-
 const placeholderSvg =
   'data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22400%22%20height%3D%22300%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23f1f5f9%22%3E%3C%2Frect%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%2394a3b8%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3ENo%20Image%3C%2Ftext%3E%3C%2Fsvg%3E'
 
@@ -428,8 +429,7 @@ const {
   () => `venue-${venueId.value}`,
   async () => {
     if (!venueId.value) return null
-    const res = await $fetch<any>(`${API_BASE.value}/venues/${venueId.value}`)
-    return res?.data ?? res
+    return await venuesStore.fetchRawVenueDetails(venueId.value)
   },
   {
     watch: [venueId],
@@ -489,11 +489,7 @@ const googleMapsUrl = computed(() => {
 })
 
 function resolveStorageUrl(img: string): string {
-  if (!img) return placeholderSvg
-  if (img.startsWith('http') || img.startsWith('data:')) return img
-  const origin = API_BASE.value.replace(/\/api\/?$/, '')
-  const path = img.replace(/^\/+/, '')
-  return `${origin}/${path.startsWith('storage/') ? path : `storage/${path}`}`
+  return resolveCoreStorageUrl(img, String(config.public.apiBase || '')) || placeholderSvg
 }
 
 function getImageSources(value: unknown): string[] {

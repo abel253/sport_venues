@@ -10,7 +10,6 @@ import {
   isPartnerRole,
   type AccountType,
 } from '~/utils/accountRoles'
-import { authService } from '~/services/auth'
 import brandLogo from '~/assets/images/venue.jpg'
 
 interface Props {
@@ -463,7 +462,7 @@ const registrationPayload = () => {
 
 const handleRegistration = async () => {
   const accountType = selectedAccountType.value
-  const response: any = await authService.register(registrationPayload())
+  const response: any = await authStore.register(registrationPayload())
   const responseData = response
   const data = responseData?.data ?? responseData
 

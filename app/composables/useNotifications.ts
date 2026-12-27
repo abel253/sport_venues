@@ -1,4 +1,7 @@
+import { ApiError } from '~/core/errors/api-error'
+import { useAdminStore } from '~/stores/admin'
 import { useAuthStore } from '~/stores/auth'
+import { useNotificationsStore } from '~/stores/notifications'
 
 export type NotificationType = 'contact' | 'admin_reply' | 'approval' | 'booking' | 'system'
 
@@ -15,44 +18,13 @@ export interface AppNotification {
 }
 
 export function useNotifications() {
+  const adminStore = useAdminStore()
   const authStore = useAuthStore()
-  const config = useRuntimeConfig()
+  const notificationsStore = useNotificationsStore()
 
   const notifications = useState<AppNotification[]>('app_notifications', () => [])
   const unreadCount = useState<number>('app_notifications_unread', () => 0)
   const loading = useState<boolean>('app_notifications_loading', () => false)
-
-  const apiBase = computed(() => {
-    const base = String(
-      config.public.apiBase || 'https://combolojo.etsgood.com/api'
-    ).replace(/\/+$/, '')
-    return base.endsWith('/api') ? base : `${base}/api`
-  })
-
-  const getToken = () => {
-    if (authStore.token) return authStore.token
-    if (import.meta.client) {
-      return localStorage.getItem('auth_token') || localStorage.getItem('token') || ''
-    }
-    return ''
-  }
-
-  const normalizeType = (rawType: unknown): NotificationType => {
-    const t = String(rawType || '').toLowerCase()
-    if (t.includes('admin_reply') || t.includes('reply')) {
-      return 'admin_reply'
-    }
-    if (t.includes('contact') || t.includes('message') || t.includes('feedback')) {
-      return 'contact'
-    }
-    if (t.includes('approval') || t.includes('venue') || t.includes('partner')) {
-      return 'approval'
-    }
-    if (t.includes('booking')) {
-      return 'booking'
-    }
-    return 'system'
-  }
 
   const resolveDefaultUrl = (type: NotificationType): string => {
     const role = String(authStore.user?.role || '').toLowerCase()
@@ -73,124 +45,95 @@ export function useNotifications() {
     return '/'
   }
 
-  const fetchAdminFallback = async (token: string) => {
+  const fetchAdminFallback = async () => {
     const items: AppNotification[] = []
 
     const [contactRes, approvalsRes] = await Promise.allSettled([
-      $fetch<any>(`${apiBase.value}/admin/contact-messages`, {
-        query: { status: 'unread' },
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-      }),
-      $fetch<any>(`${apiBase.value}/admin/approvals/pending`, {
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-      }),
+      adminStore.request('GET', '/admin/contact-messages', undefined, { status: 'unread' }),
+      adminStore.listPendingApprovals(),
     ])
 
-    if (contactRes.status === 'fulfilled') {
+    if (contactRes.status === 'fulfilled' && contactRes.value) {
       const list = Array.isArray(contactRes.value?.data)
         ? contactRes.value.data
         : Array.isArray(contactRes.value)
           ? contactRes.value
           : []
-      list
-        .filter((m: any) => m.status === 'unread')
-        .forEach((m: any) => {
-          items.push({
-            id: `contact-${m.id}`,
-            type: 'contact',
-            title: `Contact: ${m.subject || 'New Feedback'}`,
-            message: `${m.full_name || m.email || 'User'}: ${m.message || ''}`,
-            url: '/admin/messages',
-            created_at: m.created_at || new Date().toISOString(),
-            source: 'contact_fallback',
-            source_id: m.id,
-          })
+      for (const msg of list) {
+        items.push({
+          id: `contact-${msg.id}`,
+          type: 'contact',
+          title: `Contact: ${msg.subject || 'New Inquiry'}`,
+          message: `${msg.full_name || 'Visitor'}: ${String(msg.message || '').slice(0, 80)}`,
+          url: '/admin/messages',
+          created_at: msg.created_at || new Date().toISOString(),
+          read_at: null,
+          source: 'contact_fallback',
+          source_id: msg.id,
         })
+      }
     }
 
-    if (approvalsRes.status === 'fulfilled') {
+    if (approvalsRes.status === 'fulfilled' && approvalsRes.value) {
       const list = Array.isArray(approvalsRes.value?.data)
         ? approvalsRes.value.data
-        : Array.isArray(approvalsRes.value?.venues)
-          ? approvalsRes.value.venues
-          : Array.isArray(approvalsRes.value)
-            ? approvalsRes.value
-            : []
-      list.forEach((v: any) => {
+        : Array.isArray(approvalsRes.value)
+          ? approvalsRes.value
+          : []
+      for (const v of list) {
         items.push({
           id: `approval-${v.id}`,
           type: 'approval',
           title: 'Pending Venue Approval',
-          message: `${v.name || 'New venue'} in ${v.city || 'Ethiopia'} awaits review.`,
+          message: `${v.name || 'Venue'} awaiting review`,
           url: '/admin/approvals',
           created_at: v.created_at || new Date().toISOString(),
+          read_at: null,
           source: 'approval_fallback',
           source_id: v.id,
         })
-      })
+      }
     }
 
-    items.sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    )
+    items.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     notifications.value = items
     unreadCount.value = items.length
   }
 
   const fetchNotifications = async () => {
-    const token = getToken()
-    if (!token) {
+    authStore.init()
+    if (!authStore.token) {
       notifications.value = []
       unreadCount.value = 0
+      notificationsStore.reset()
       return
     }
 
     loading.value = true
     try {
-      const res: any = await $fetch(`${apiBase.value}/notifications`, {
-        query: { unread_only: 1 },
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/json',
-        },
-      })
+      await notificationsStore.fetchUnread()
 
-      const rawList = Array.isArray(res?.data)
-        ? res.data
-        : Array.isArray(res?.notifications)
-          ? res.notifications
-          : Array.isArray(res)
-            ? res
-            : []
+      if (notificationsStore.error && String(authStore.user?.role || '').toLowerCase() === 'admin') {
+        await fetchAdminFallback()
+        return
+      }
 
-      const normalized: AppNotification[] = rawList
-        .filter((n: any) => !n.read_at && n.is_read !== true)
-        .map((n: any) => {
-          const type = normalizeType(n.type || n.category)
-          return {
-            id: n.id,
-            type,
-            title: n.title || 'Notification',
-            message: n.message || n.body || '',
-            url: n.url || n.link || resolveDefaultUrl(type),
-            created_at: n.created_at || new Date().toISOString(),
-            read_at: n.read_at ?? null,
-            source: 'notifications',
-          }
-        })
-        .sort(
-          (a: AppNotification, b: AppNotification) =>
-            new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        )
-
-      notifications.value = normalized
-      unreadCount.value =
-        typeof res?.unread_count === 'number' ? res.unread_count : normalized.length
-    } catch (error: any) {
-      const status = error?.status || error?.statusCode
+      notifications.value = notificationsStore.items.map((n) => ({
+        id: n.id,
+        type: n.type,
+        title: n.title,
+        message: n.message,
+        url: n.url && n.url !== '/' ? n.url : resolveDefaultUrl(n.type),
+        created_at: n.createdAt || new Date().toISOString(),
+        read_at: n.readAt ?? null,
+        source: 'notifications',
+      }))
+      unreadCount.value = notificationsStore.unreadCount
+    } catch (error: unknown) {
+      const status = error instanceof ApiError ? error.status : 0
       const role = String(authStore.user?.role || '').toLowerCase()
       if ((status === 404 || status === 405) && role === 'admin') {
-        await fetchAdminFallback(token)
+        await fetchAdminFallback()
       }
     } finally {
       loading.value = false
@@ -198,33 +141,18 @@ export function useNotifications() {
   }
 
   const markAsRead = async (item: AppNotification) => {
-    const token = getToken()
     notifications.value = notifications.value.filter((n) => n.id !== item.id)
     unreadCount.value = Math.max(0, unreadCount.value - 1)
 
-    if (!token) return
+    if (!authStore.token) return
 
     try {
       if (item.source === 'contact_fallback' && item.source_id) {
-        await $fetch(`${apiBase.value}/admin/contact-messages/${item.source_id}/status`, {
-          method: 'PATCH',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          },
-          body: { status: 'read' },
-        })
+        await adminStore.request('PATCH', `/admin/contact-messages/${item.source_id}/status`, { status: 'read' })
         const unreadMsgs = useState<number>('admin-unread-messages', () => 0)
         unreadMsgs.value = Math.max(0, unreadMsgs.value - 1)
       } else if (item.source === 'notifications') {
-        await $fetch(`${apiBase.value}/notifications/${item.id}/read`, {
-          method: 'PATCH',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/json',
-          },
-        })
+        await notificationsStore.markAsRead(item.id)
       }
     } catch {
       // Keep UI responsive even if mark-read fails transiently
@@ -232,38 +160,23 @@ export function useNotifications() {
   }
 
   const markAllAsRead = async () => {
-    const token = getToken()
     const current = [...notifications.value]
     notifications.value = []
     unreadCount.value = 0
 
-    if (!token || current.length === 0) return
+    if (!authStore.token || current.length === 0) return
 
     try {
       const hasPrimary = current.some((n) => n.source === 'notifications')
       if (hasPrimary) {
-        await $fetch(`${apiBase.value}/notifications/read-all`, {
-          method: 'PATCH',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/json',
-          },
-        })
+        await notificationsStore.markAllAsRead()
       } else {
         await Promise.allSettled(
           current
             .filter((n) => n.source === 'contact_fallback' && n.source_id)
             .map((n) =>
-              $fetch(`${apiBase.value}/admin/contact-messages/${n.source_id}/status`, {
-                method: 'PATCH',
-                headers: {
-                  Authorization: `Bearer ${token}`,
-                  Accept: 'application/json',
-                  'Content-Type': 'application/json',
-                },
-                body: { status: 'read' },
-              })
-            )
+              adminStore.request('PATCH', `/admin/contact-messages/${n.source_id}/status`, { status: 'read' }),
+            ),
         )
         const unreadMsgs = useState<number>('admin-unread-messages', () => 0)
         unreadMsgs.value = 0

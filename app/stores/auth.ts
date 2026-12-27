@@ -1,23 +1,63 @@
-// stores/auth.ts
 import { defineStore } from 'pinia'
+import { authStorage } from '~/core/auth/auth-storage'
+import { buildApiUrl } from '~/core/config/api.config'
+import { ApiError } from '~/core/errors/api-error'
+import type { UserEntity } from '~/domain/auth/user.entity'
+import type { RegistrationAccountType } from '~/domain/auth/auth.types'
+import { useBookingsStore } from './bookings'
+import { useNotificationsStore } from './notifications'
+
+/**
+ * Store user shape: extends clean Domain UserEntity while preserving
+ * snake_case aliases read by legacy presentation pages until Phase 5.
+ */
+export interface AuthStoreUser extends Partial<UserEntity> {
+  id: number | string
+  name: string
+  email: string
+  role: UserEntity['role']
+  phone?: string | null
+  phone_number?: string | null
+  avatar?: string | null
+  avatar_url?: string | null
+  profile_photo_url?: string | null
+  verification_status?: string | null
+  rejection_reason?: string | null
+  email_verified_at?: string | null
+  email_verified?: boolean
+  created_at?: string | null
+}
+
+function toStoreUser(entity: UserEntity): AuthStoreUser {
+  return {
+    ...entity,
+    phone: entity.phoneNumber ?? null,
+    phone_number: entity.phoneNumber ?? null,
+    avatar: entity.avatarUrl ?? null,
+    avatar_url: entity.avatarUrl ?? null,
+    verification_status: entity.verificationStatus ?? null,
+    rejection_reason: entity.rejectionReason ?? null,
+    email_verified_at: entity.emailVerifiedAt ?? null,
+    created_at: entity.createdAt ?? null,
+  }
+}
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    user: null as any,
+    user: null as AuthStoreUser | null,
     token: null as string | null,
     tempEmail: '',
     tempPhone: '',
     tempName: '',
     tempPassword: '',
-    tempAccountType: null as 'customer' | 'partner' | null,
+    tempAccountType: null as RegistrationAccountType | null,
     googleLoading: false,
     avatarVersion: 0,
   }),
 
   getters: {
     isLoggedIn: (state) => !!state.token,
-    isAdmin: (state) =>
-      String(state.user?.role || '').toLowerCase() === 'admin',
+    isAdmin: (state) => String(state.user?.role || '').toLowerCase() === 'admin',
     isPartner: (state) => {
       const role = String(state.user?.role || '').toLowerCase()
       return role === 'partner' || role === 'owner'
@@ -25,28 +65,17 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
-    /* ═══════════════════════════════════════════
-       API URL BUILDER
-       ✅ apiBase already ends with /api
-       ═══════════════════════════════════════════ */
-    getApiUrl(path: string) {
+    getApiUrl(path: string): string {
       const config = useRuntimeConfig()
-      const base = String(config.public.apiBase || '').replace(/\/$/, '')
-      const cleanPath = path.startsWith('/') ? path : `/${path}`
-      return `${base}${cleanPath}`
+      return buildApiUrl(path, String(config.public.apiBase || ''))
     },
 
-    /* ═══════════════════════════════════════════
-       SAVE AUTH
-       ═══════════════════════════════════════════ */
-    saveAuth(token: string, user: any) {
+    saveAuth(token: string, user: AuthStoreUser | null) {
       this.token = token
       this.user = user
 
       if (import.meta.client) {
-        localStorage.setItem('auth_token', token)
-        localStorage.setItem('auth_user', JSON.stringify(user))
-        localStorage.setItem('userRole', user?.role || 'user')
+        authStorage.writeSession(token, user, user?.role || 'user')
 
         const cookie = useCookie<string | null>('auth_token', {
           maxAge: 60 * 60 * 24 * 7,
@@ -55,43 +84,54 @@ export const useAuthStore = defineStore('auth', {
         })
         cookie.value = token
 
-        const roleState = useState('userRole')
+        const roleState = useState<string | null>('userRole')
         roleState.value = user?.role || 'user'
       }
     },
 
-    /* ═══════════════════════════════════════════
-       LOGIN
-       ═══════════════════════════════════════════ */
-    async login(payload: { email: string; password: string }) {
-      try {
-        const res: any = await $fetch(this.getApiUrl('/auth/login'), {
-          method: 'POST',
-          body: payload,
-          timeout: 30000,
-          headers: { Accept: 'application/json' },
-        })
+    async register(payload: FormData | Record<string, unknown>) {
+      const { $useCases } = useNuxtApp()
+      const result = await $useCases.auth.register.execute(payload)
+      return result.raw ?? result
+    },
 
-        if (res.success) {
-          const token = res.data?.token || res.token
-          const user = res.data?.user || res.user
-          if (token) this.saveAuth(token, user)
+    async updateProfile(payload: FormData | Record<string, unknown>) {
+      const { $useCases } = useNuxtApp()
+      return await $useCases.auth.updateProfile(payload)
+    },
+
+    async login(payload: { email: string; password: string }) {
+      const { $useCases } = useNuxtApp()
+      try {
+        const result = await $useCases.auth.login.execute(payload)
+        if (result.success && result.session?.token) {
+          const mappedUser = result.session.user ? toStoreUser(result.session.user) : null
+          this.saveAuth(result.session.token, mappedUser)
         }
-        return res
-      } catch (error: any) {
-        if (error.status === 404) {
-          throw { message: 'user not found ፤ please first register' }
+        return {
+          success: result.success,
+          message: result.message,
+          next_screen: result.nextScreen,
+          data: {
+            token: result.session?.token,
+            user: this.user,
+            role: this.user?.role,
+          },
         }
-        if (error.status === 401) {
-          throw { message: 'invalid credintial' }
+      } catch (error: unknown) {
+        if (error instanceof ApiError) {
+          if (error.status === 404) {
+            throw { message: 'user not found ፤ please first register' }
+          }
+          if (error.status === 401) {
+            throw { message: 'invalid credintial' }
+          }
+          throw { message: error.message }
         }
-        throw error.data || { message: 'server error!' }
+        throw { message: 'server error!' }
       }
     },
 
-    /* ═══════════════════════════════════════════
-       GOOGLE SIGN-IN — popup + postMessage
-       ═══════════════════════════════════════════ */
     async signInWithGoogle(): Promise<{
       success: boolean
       message: string
@@ -106,7 +146,6 @@ export const useAuthStore = defineStore('auth', {
       try {
         const config = useRuntimeConfig()
         const expectedOrigin = String(config.public.frontendOrigin || '').replace(/\/$/, '')
-
         const popupUrl = this.getApiUrl('/auth/google/redirect?origin=web')
 
         const popup = window.open(
@@ -121,7 +160,7 @@ export const useAuthStore = defineStore('auth', {
 
         const result = await new Promise<{
           token: string
-          user: any
+          user: AuthStoreUser | null
           next_screen: 'home' | 'complete_profile'
         }>((resolve, reject) => {
           const timeout = setTimeout(() => {
@@ -130,7 +169,6 @@ export const useAuthStore = defineStore('auth', {
           }, 120_000)
 
           const onMessage = (event: MessageEvent) => {
-            // ⚠️ SECURITY: exact origin match — never "*"
             if (event.origin !== expectedOrigin) return
             if (event.data?.type !== 'google-oauth-success') return
 
@@ -159,8 +197,8 @@ export const useAuthStore = defineStore('auth', {
           message: 'Signed in with Google',
           nextScreen: result.next_screen,
         }
-      } catch (e: any) {
-        const raw = String(e?.message || e || '')
+      } catch (e: unknown) {
+        const raw = e instanceof Error ? e.message : String(e || '')
         return {
           success: false,
           message: raw || 'Google Sign-In failed',
@@ -170,96 +208,78 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    /* ═══════════════════════════════════════════
-       SEND OTP
-       ═══════════════════════════════════════════ */
     async sendOTP(payload: { email: string; phone: string; name?: string }) {
+      const { $useCases } = useNuxtApp()
       try {
-        const res: any = await $fetch(this.getApiUrl('/auth/send-otp'), {
-          method: 'POST',
-          body: { email: payload.email, phone: payload.phone },
-          timeout: 600000,
+        const result = await $useCases.auth.sendOtp.execute({
+          email: payload.email,
+          phone: payload.phone,
         })
         this.tempEmail = payload.email
         this.tempPhone = payload.phone
         this.tempName = payload.name?.trim() || ''
-        return res
-      } catch (error: any) {
-        throw error.data || { message: 'Failed to send OTP' }
-      }
-    },
-
-    /* ═══════════════════════════════════════════
-       VERIFY OTP
-       ═══════════════════════════════════════════ */
-    async verifyOTP(email: string, otp: string) {
-      try {
-        const res: any = await $fetch(this.getApiUrl('/auth/verify-otp'), {
-          method: 'POST',
-          body: { email, otp },
-        })
-
-        if (res.success) {
-          const token = res.data?.token || res.token
-          const user = res.data?.user || res.user
-          if (token) this.saveAuth(token, user)
+        return {
+          success: result.success,
+          message: result.message,
+          next_screen: result.nextScreen,
         }
-        return res
-      } catch (error: any) {
-        throw error.data || error
+      } catch (error: unknown) {
+        if (error instanceof ApiError) {
+          throw { message: error.message }
+        }
+        throw { message: 'Failed to send OTP' }
       }
     },
 
-    /* ═══════════════════════════════════════════
-       COMPLETE PROFILE
-       ═══════════════════════════════════════════ */
+    async verifyOTP(email: string, otp: string) {
+      const { $useCases } = useNuxtApp()
+      const result = await $useCases.auth.verifyOtp.execute({ email, otp })
+
+      if (result.success && result.session?.token) {
+        const mappedUser = result.session.user ? toStoreUser(result.session.user) : null
+        this.saveAuth(result.session.token, mappedUser)
+      }
+
+      return {
+        success: result.success,
+        message: result.message,
+        next_screen: result.nextScreen,
+        data: {
+          token: result.session?.token,
+          user: this.user,
+        },
+      }
+    },
+
     async completeProfile(payload: {
       name: string
       password: string
       password_confirmation: string
     }) {
-      try {
-        const res: any = await $fetch(
-          this.getApiUrl('/auth/complete-profile'),
-          {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${this.token}`,
-              'Content-Type': 'application/json',
-            },
-            body: payload,
-          },
-        )
+      const { $useCases } = useNuxtApp()
+      const result = await $useCases.auth.completeProfile.execute(payload)
 
-        if (res.success) {
-          const newToken = res.data?.token || this.token
-          const newUser = res.data?.user || this.user
-          if (newToken) this.saveAuth(newToken, newUser)
+      if (result.success) {
+        const nextToken = result.session?.token || this.token
+        const nextUser = result.session?.user ? toStoreUser(result.session.user) : this.user
+        if (nextToken) {
+          this.saveAuth(nextToken, nextUser)
         }
-        return res
-      } catch (error: any) {
-        throw error.data || error
+      }
+
+      return {
+        success: result.success,
+        message: result.message,
+        data: {
+          token: result.session?.token || this.token,
+          user: this.user,
+        },
       }
     },
 
-    /* ═══════════════════════════════════════════
-       FORGOT & RESET PASSWORD
-       ═══════════════════════════════════════════ */
     async forgotPassword(payload: { email: string }) {
-      try {
-        const res: any = await $fetch(
-          this.getApiUrl('/auth/forgot-password'),
-          {
-            method: 'POST',
-            body: payload,
-            timeout: 30000,
-            headers: { Accept: 'application/json' },
-          },
-        )
-        return res
-      } catch (error: any) {
-        throw error.data || { message: error?.message || 'Unable to send reset link. Please try again.' }
-      }
+      const { $http } = useNuxtApp()
+      return await $http.post('/auth/forgot-password', payload, { skipAuth: true })
     },
 
     async resetPassword(payload: {
@@ -268,77 +288,53 @@ export const useAuthStore = defineStore('auth', {
       password: string
       password_confirmation: string
     }) {
-      try {
-        const res: any = await $fetch(
-          this.getApiUrl('/auth/reset-password'),
-          {
-            method: 'POST',
-            body: payload,
-            timeout: 30000,
-            headers: { Accept: 'application/json' },
-          },
-        )
-        return res
-      } catch (error: any) {
-        throw error.data || { message: error?.message || 'Unable to reset password. Please try again.' }
-      }
+      const { $http } = useNuxtApp()
+      return await $http.post('/auth/reset-password', payload, { skipAuth: true })
     },
 
-    /* ═══════════════════════════════════════════
-       SET USER (LIVE SYNC + PERSIST)
-       ═══════════════════════════════════════════ */
-    setUser(user: any, bustAvatarCache = false) {
+    setUser(user: Partial<AuthStoreUser> | null, bustAvatarCache = false) {
       if (!user) return
-      this.user = { ...(this.user || {}), ...user }
+      this.user = { ...(this.user || {}), ...user } as AuthStoreUser
       if (bustAvatarCache) {
         this.avatarVersion = Date.now()
       }
       if (import.meta.client) {
-        localStorage.setItem('auth_user', JSON.stringify(this.user))
+        authStorage.writeUser(this.user, this.user?.role)
         if (this.user?.role) {
-          localStorage.setItem('userRole', this.user.role)
-          const roleState = useState('userRole')
+          const roleState = useState<string | null>('userRole')
           roleState.value = this.user.role
         }
       }
     },
 
-    /* ═══════════════════════════════════════════
-       FETCH USER
-       ═══════════════════════════════════════════ */
-    async fetchUser() {
+    async fetchUser(): Promise<AuthStoreUser | null> {
       if (!import.meta.client) return null
       if (!this.token) this.init()
       if (!this.token) return null
 
+      const { $useCases } = useNuxtApp()
       try {
-        const res: any = await $fetch(this.getApiUrl('/auth/me'), {
-          headers: {
-            Authorization: `Bearer ${this.token}`,
-            Accept: 'application/json',
-          },
-        })
-
-        const user = res?.user ?? res?.data?.user ?? res?.data ?? null
-        if (user) {
-          this.user = user
-          localStorage.setItem('auth_user', JSON.stringify(user))
+        const entity = await $useCases.auth.getCurrentUser.execute()
+        if (entity) {
+          const mapped = toStoreUser(entity)
+          this.user = mapped
+          authStorage.writeUser(mapped, mapped.role)
+          return mapped
         }
-        return user
-      } catch (error: any) {
-        if (error?.status === 401) this.logout()
+        return null
+      } catch (error: unknown) {
+        if (error instanceof ApiError && error.status === 401) {
+          this.logout()
+        }
         return null
       }
     },
 
-    /* ═══════════════════════════════════════════
-       INIT
-       ═══════════════════════════════════════════ */
     init() {
       if (!import.meta.client) return
 
-      let token =
-        localStorage.getItem('auth_token') || localStorage.getItem('token')
+      const snapshot = authStorage.readSnapshot()
+      let token = snapshot.token
 
       if (!token) {
         const cookie = useCookie<string | null>('auth_token')
@@ -347,25 +343,20 @@ export const useAuthStore = defineStore('auth', {
 
       if (token) this.token = token
 
-      const user = localStorage.getItem('auth_user')
-      if (user) {
+      if (snapshot.userJson) {
         try {
-          this.user = JSON.parse(user)
+          this.user = JSON.parse(snapshot.userJson) as AuthStoreUser
         } catch {
           this.user = null
         }
       }
 
-      const role = localStorage.getItem('userRole')
-      if (role) {
-        const roleState = useState('userRole')
-        roleState.value = role
+      if (snapshot.role) {
+        const roleState = useState<string | null>('userRole')
+        roleState.value = snapshot.role
       }
     },
 
-    /* ═══════════════════════════════════════════
-       LOGOUT
-       ═══════════════════════════════════════════ */
     logout() {
       this.token = null
       this.user = null
@@ -376,17 +367,22 @@ export const useAuthStore = defineStore('auth', {
       this.tempAccountType = null
 
       if (import.meta.client) {
-        localStorage.removeItem('auth_token')
-        localStorage.removeItem('token')
-        localStorage.removeItem('auth_user')
-        localStorage.removeItem('userRole')
+        authStorage.clear()
 
         const cookie = useCookie<string | null>('auth_token')
         cookie.value = null
 
-        const roleState = useState('userRole')
+        const roleState = useState<string | null>('userRole')
         roleState.value = null
       }
+
+      // Reset user-scoped Pinia stores and global states to prevent stale data across account switches
+      useBookingsStore().reset()
+      useNotificationsStore().reset()
+      useState('app_notifications', () => []).value = []
+      useState('app_notifications_unread', () => 0).value = 0
+      useState('admin-unread-messages', () => 0).value = 0
+      useState('partner-booking-count', () => 0).value = 0
     },
   },
 })

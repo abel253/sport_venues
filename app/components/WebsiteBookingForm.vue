@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { Calendar, CheckCircle2, Clock, CreditCard, Loader2, Lock, RefreshCw, ShieldCheck, Users } from 'lucide-vue-next'
+import { resolveStorageUrl } from '~/core/config/storage.config'
+import { ApiError } from '~/core/errors/api-error'
+import { extractErrorMessage } from '~/core/errors/error-handler'
+import { parseStringList } from '~/core/utils'
 import { useAuthStore } from '~/stores/auth'
+import { useBookingsStore } from '~/stores/bookings'
+import { useVenuesStore } from '~/stores/venues'
 import { useSmasher } from '~/composables/useSmasher'
 import { isCustomerRole } from '~/utils/accountRoles'
 
@@ -42,21 +48,14 @@ const emit = defineEmits<{
 
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
+const venuesStore = useVenuesStore()
+const bookingsStore = useBookingsStore()
 const smasher = useSmasher()
 const venueImageError = ref(false)
 
-const apiBase = computed(() => {
-  const base = String(config.public.apiBase || 'https://combolojo.etsgood.com/api').replace(/\/+$/, '')
-  return base.endsWith('/api') ? base : `${base}/api`
-})
-
 const venueImageUrl = computed(() => {
   const image = props.venue.image_full_url || props.venue.image_url || props.venue.image
-  if (!image) return ''
-  if (image.startsWith('http') || image.startsWith('data:')) return image
-  const origin = apiBase.value.replace(/\/api\/?$/, '')
-  const path = image.replace(/^\/+/, '')
-  return `${origin}/${path.startsWith('storage/') ? path : `storage/${path}`}`
+  return resolveStorageUrl(image, String(config.public.apiBase || '')) || ''
 })
 
 const venueLocation = computed(() =>
@@ -66,23 +65,8 @@ const venueLocation = computed(() =>
 const todayIso = () => new Date().toISOString().split('T')[0] || ''
 
 const sportOptions = computed<string[]>(() => {
-  const raw = props.venue.sport_types || props.venue.sport_type
-  if (!raw) return ['Football']
-  if (Array.isArray(raw)) {
-    const cleaned = raw.filter(Boolean).map((s) => String(s).trim())
-    return cleaned.length ? cleaned : ['Football']
-  }
-  try {
-    const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed)) {
-      const cleaned = parsed.filter(Boolean).map((s) => String(s).trim())
-      return cleaned.length ? cleaned : ['Football']
-    }
-  } catch {
-    // Fallback to comma-separated string
-  }
-  const split = String(raw).split(',').map((s) => s.trim()).filter(Boolean)
-  return split.length ? split : ['Football']
+  const parsed = parseStringList(props.venue.sport_types || props.venue.sport_type)
+  return parsed.length ? parsed : ['Football']
 })
 
 const form = reactive({
@@ -150,54 +134,27 @@ const fetchSlots = async () => {
   selectedSlot.value = null
 
   try {
-    const res: any = await $fetch(`${apiBase.value}/available-time-slots`, {
-      query: {
-        venue_id: props.venue.id,
-        field_id: props.venue.id,
-        date: form.date,
-        duration: form.duration,
-        include_closed: 1,
-        _t: Date.now(),
-      },
-      headers: { Accept: 'application/json' },
+    const domainSlots = await venuesStore.fetchAvailability({
+      venueId: props.venue.id,
+      fieldId: props.venue.id,
+      date: form.date,
+      duration: form.duration,
+      includeClosed: true,
     })
 
-    const raw = Array.isArray(res) ? res : (res?.slots || res?.data || [])
-    if (Array.isArray(raw) && raw.length > 0) {
-      slots.value = raw.map((s: any, idx: number) => {
-        const startHour = Number(s.start_hour ?? s.hour ?? s.id ?? 6 + idx)
-        const endHour = Number(s.end_hour ?? startHour + form.duration)
-        const startTime = String(s.start_time || formatHourLabel(startHour))
-        const endTime = String(s.end_time || formatHourLabel(endHour))
-        const rawStatus = String(s.status || '').toUpperCase()
-        const status: TimeSlotItem['status'] =
-          rawStatus === 'CLOSED' || rawStatus === 'BLOCKED' || s.is_closed || s.is_blocked
-            ? 'CLOSED'
-            : rawStatus === 'BOOKED' || s.is_booked || s.isBooked
-              ? 'BOOKED'
-              : 'OPEN'
-
-        return {
-          id: Number(s.id ?? startHour),
-          time: String(s.time || `${startTime} - ${endTime}`),
-          start_time: startTime,
-          end_time: endTime,
-          start_hour: startHour,
-          end_hour: endHour,
-          status,
-          is_bookable: status === 'OPEN' && s.is_bookable !== false,
-        }
-      })
-    } else if (Array.isArray(raw) && raw.length === 0 && typeof res?.closed_count === 'number') {
-      // Backend explicitly returned 0 open slots (all closed/booked)
-      slots.value = []
-    } else {
-      slots.value = buildFallbackSlots(form.duration)
-    }
-  } catch (err: any) {
-    console.error('Failed to fetch slots:', err)
+    slots.value = domainSlots.map((s) => ({
+      id: s.id,
+      time: s.time,
+      start_time: s.startTime,
+      end_time: s.endTime,
+      start_hour: s.startHour,
+      end_hour: s.endHour,
+      status: s.status,
+      is_bookable: s.isBookable,
+    }))
+  } catch (err: unknown) {
     slots.value = []
-    smasher.error(err?.data?.message || 'Could not load time slots for this date.')
+    smasher.error(extractErrorMessage(err, 'Could not load time slots for this date.'))
   } finally {
     loadingSlots.value = false
   }
@@ -264,15 +221,14 @@ const submitBooking = async () => {
     const endDateTime = toMysqlDateTime(form.date, selectedSlot.value.end_hour)
 
     // 1. Validate availability on backend before creating booking
-    const checkRes: any = await $fetch(`${apiBase.value}/check-availability`, {
-      query: {
-        venue_id: props.venue.id,
-        field_id: props.venue.id,
-        start_time: startDateTime,
-        end_time: endDateTime,
-      },
-      headers: { Accept: 'application/json' },
-    }).catch(() => null)
+    const checkRes = await venuesStore
+      .checkAvailability({
+        venueId: props.venue.id,
+        fieldId: props.venue.id,
+        startTime: startDateTime,
+        endTime: endDateTime,
+      })
+      .catch(() => null)
 
     if (checkRes && checkRes.available === false) {
       smasher.error(checkRes.message || 'This time slot is no longer available.')
@@ -308,19 +264,10 @@ const submitBooking = async () => {
     if (form.specialRequests.trim()) fd.append('special_requests', form.specialRequests.trim())
     if (paymentScreenshot.value) fd.append('payment_screenshot', paymentScreenshot.value)
 
-    const headers: Record<string, string> = { Accept: 'application/json' }
-    headers.Authorization = `Bearer ${authStore.token}`
-
-    const res: any = await $fetch(`${apiBase.value}/bookings`, {
-      method: 'POST',
-      headers,
-      body: fd,
-    })
-
-    const created = res?.booking ?? res?.data ?? res
+    const created = await bookingsStore.createBooking(fd)
     confirmedBooking.value = {
       ...created,
-      booking_code: created?.booking_code || `BK-${created?.id || 'WEB'}`,
+      booking_code: created.bookingCode || `BK-${created.id || 'WEB'}`,
       venue_name: props.venue.name,
       date: form.date,
       time: selectedSlot.value.time,
@@ -328,21 +275,19 @@ const submitBooking = async () => {
       payment_status: paymentStatus,
     }
 
-    smasher.success(res?.message || 'Booking submitted successfully!')
+    smasher.success('Booking submitted successfully!')
     emit('booked', confirmedBooking.value)
     await fetchSlots()
-  } catch (err: any) {
-    if (err?.status === 401) {
+  } catch (err: unknown) {
+    if (err instanceof ApiError && err.status === 401) {
       authStore.logout()
       emit('auth-required')
       return
     }
 
-    const msg =
-      err?.data?.message ||
-      err?.message ||
-      'Unable to complete booking. The slot may have just been taken.'
-    smasher.error(msg)
+    smasher.error(
+      extractErrorMessage(err, 'Unable to complete booking. The slot may have just been taken.'),
+    )
     await fetchSlots()
   } finally {
     submitting.value = false

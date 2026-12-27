@@ -2,6 +2,11 @@
 import { computed, ref } from 'vue'
 import venueImg from '~/assets/images/venuess12.png'
 
+import { useContactStore } from '~/stores/contact'
+import { useVenuesStore } from '~/stores/venues'
+
+const venuesStore = useVenuesStore()
+const contactStore = useContactStore()
 const config = useRuntimeConfig()
 const API_BASE = computed(() =>
   String(config.public.apiBase || 'https://combolojo.etsgood.com/api').replace(/\/+$/, '')
@@ -13,7 +18,7 @@ const ORIGIN_BASE = computed(() => API_BASE.value.replace(/\/api\/?$/, ''))
 ========================================================= */
 const { data: rawVenues, pending: venuesPending } = await useAsyncData(
   'combolojo-venues',
-  () => $fetch(`${API_BASE.value}/venues`),
+  () => venuesStore.fetchRawVenues(),
   {
     lazy: true,
     getCachedData: (key) => useNuxtData(key).data.value ?? undefined,
@@ -23,7 +28,7 @@ const { data: rawVenues, pending: venuesPending } = await useAsyncData(
 
 const { data: rawAboutStats } = await useAsyncData(
   'combolojo-about-stats',
-  () => $fetch(`${API_BASE.value}/public/about`).catch(() => null),
+  () => contactStore.getAboutData(),
   {
     lazy: true,
     default: () => null,

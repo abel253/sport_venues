@@ -585,6 +585,9 @@ interface UserRow {
 /* ═══════════════════════════════════════════
    SETUP
    ═══════════════════════════════════════════ */
+import { useAdminStore } from '~/stores/admin'
+
+const adminStore = useAdminStore()
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
 const router = useRouter()
@@ -843,12 +846,7 @@ async function loadUsers() {
   error.value = ''
 
   try {
-    const response: any = await $fetch(`${apiBase.value}/admin/users`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
+    const response: any = await adminStore.request('GET', '/admin/users')
 
     const rows = response?.data ?? response?.users ?? response ?? []
     users.value = Array.isArray(rows) ? rows : []
@@ -874,15 +872,7 @@ async function changeRole(user: UserRow, role: string) {
   error.value = ''
 
   try {
-    await $fetch(`${apiBase.value}/admin/users/${user.id}/role`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: { role },
-    })
+    await adminStore.request('PATCH', `/admin/users/${user.id}/role`, { role })
 
     user.role = role
   } catch (err: any) {
@@ -899,15 +889,7 @@ async function changeStatus(user: UserRow, status: 'active' | 'blocked') {
   error.value = ''
 
   try {
-    await $fetch(`${apiBase.value}/admin/users/${user.id}/status`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: { status },
-    })
+    await adminStore.request('PATCH', `/admin/users/${user.id}/status`, { status })
 
     user.status = status
     user.is_active = status === 'active'
@@ -928,15 +910,7 @@ async function bulkAction(status: 'active' | 'blocked') {
   try {
     await Promise.all(
       selectedIds.value.map(id =>
-        $fetch(`${apiBase.value}/admin/users/${id}/status`, {
-          method: 'PATCH',
-          headers: {
-            Authorization: `Bearer ${getToken()}`,
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          },
-          body: { status },
-        }).catch(() => null)
+        adminStore.request('PATCH', `/admin/users/${id}/status`, { status }).catch(() => null)
       )
     )
 

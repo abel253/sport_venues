@@ -39,9 +39,14 @@ interface ApiResponse {
   message?: string
 }
 
+import { ApiError } from '~/core/errors/api-error'
+import { extractErrorMessage } from '~/core/errors/error-handler'
+import { useAuthStore } from '~/stores/auth'
+import { usePartnerStore } from '~/stores/partner'
+
 export const usePartnerDashboard = () => {
-  const config    = useRuntimeConfig()
-  const authStore = useAuthStore()  // 🔑 Auth store ከ stores/auth.ts
+  const authStore = useAuthStore()
+  const partnerStore = usePartnerStore()
 
   const data    = ref<DashboardData | null>(null)
   const loading = ref(false)
@@ -52,40 +57,17 @@ export const usePartnerDashboard = () => {
     error.value   = null
 
     try {
-      // 🔑 Token ከ authStore ወይም cookie ያንብቡ
-      const token = authStore.token
-        || useCookie('auth_token').value
-        || (import.meta.client ? localStorage.getItem('auth_token') : null)
-
-      console.log('[Dashboard] Token present:', !!token)
-
-      if (!token) {
+      authStore.init()
+      if (!authStore.token) {
         error.value = 'No auth token found. Please log in again.'
         await navigateTo('/auth')
         return
       }
 
-      // 🔑 የ Authorization header ይጨምሩ
-      const response = await $fetch<ApiResponse>(
-        `${config.public.apiBase}/partner/dashboard`,
-        {
-          headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,  // 🔑 ይህ ወሳኝ ነው!
-          },
-          credentials: 'include',  // ለ cookieም ጠቃሚ ነው
-        },
-      )
-
+      const response = await partnerStore.fetchDashboard()
       data.value = response.data
-    } catch (e: any) {
-      const status = e?.response?.status || e?.statusCode
-
-      console.error('[usePartnerDashboard]', {
-        status,
-        message: e?.data?.message,
-        error: e,
-      })
+    } catch (e: unknown) {
+      const status = e instanceof ApiError ? e.status : 0
 
       if (status === 401) {
         error.value = 'Session expired. Please log in again.'
@@ -95,7 +77,7 @@ export const usePartnerDashboard = () => {
       } else if (status === 404) {
         error.value = 'Venue not found for this partner.'
       } else {
-        error.value = e?.data?.message || 'Failed to load dashboard data.'
+        error.value = extractErrorMessage(e, 'Failed to load dashboard data.')
       }
     } finally {
       loading.value = false

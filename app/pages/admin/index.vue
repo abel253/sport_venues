@@ -45,7 +45,10 @@ interface DashboardData {
    SETUP
    ═══════════════════════════════════════════ */
 const config = useRuntimeConfig()
+import { useAdminStore } from '~/stores/admin'
+
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 
 const isLoading = ref(false)
 const errorMessage = ref('')
@@ -123,12 +126,7 @@ const loadDashboard = async () => {
   console.log('🔑 Token used:', token.substring(0, 15) + '...')
 
   try {
-    const response = await $fetch<any>(`${apiBase.value}/admin/dashboard`, {
-      headers: {
-        Authorization: `Bearer ${token}`,   // ✅ token now always present
-        Accept: 'application/json',
-      },
-    })
+    const response = await adminStore.fetchDashboard()
 
     const d = response?.data ?? {}
     const raw = d.stats ?? d

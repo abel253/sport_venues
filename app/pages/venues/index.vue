@@ -740,6 +740,9 @@ useHead({
 /* =========================================================
    API CONFIG
 ========================================================= */
+import { useVenuesStore } from "~/stores/venues"
+
+const venuesStore = useVenuesStore()
 const config = useRuntimeConfig()
 
 const API_BASE = computed(
@@ -771,7 +774,7 @@ const {
   refresh,
 } = await useAsyncData(
   'combolojo-venues',
-  () => $fetch(`${API_BASE.value}/venues`),
+  () => venuesStore.fetchRawVenues(),
   {
     lazy: true,
     getCachedData: (key) => {
@@ -966,7 +969,7 @@ function getVenueImage(venue: any) {
     return image
   }
 
-  const origin = API_BASE.value.replace(
+  const origin = String(config.public.apiBase || '').replace(
     /\/api\/?$/,
     ''
   )

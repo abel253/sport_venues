@@ -125,7 +125,10 @@ definePageMeta({ layout: 'admin' })
 
 const route = useRoute()
 const config = useRuntimeConfig()
+import { useAdminStore } from '~/stores/admin'
+
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 
 const partner = ref<any>(null)
 const loading = ref(true)
@@ -173,12 +176,7 @@ async function loadPartner() {
   error.value = ''
 
   try {
-    const response: any = await $fetch(`${apiBase.value}/admin/partners/${route.params.id}`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
+    const response: any = await adminStore.request('GET', `/admin/partners/${route.params.id}`)
 
     // Backend 'data' ውስጥ ያለውን ይወስዳል
     partner.value = response?.data || response

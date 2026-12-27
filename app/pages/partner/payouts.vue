@@ -74,7 +74,10 @@ const sharedLastFetch = useState<number>('partner-payout-last-fetch', () => 0)
    SETUP
    ═══════════════════════════════════════════ */
 const config = useRuntimeConfig()
+import { usePartnerStore } from '~/stores/partner'
+
 const authStore = useAuthStore()
+const partnerStore = usePartnerStore()
 
 const isLoading = ref(false)
 const isSaving = ref(false)
@@ -200,15 +203,9 @@ const loadAll = async (force = false) => {
 
   try {
     const [earningsRes, payoutsRes, accountsRes] = await Promise.allSettled([
-      $fetch<any>(`${apiBase.value}/partner/earnings`, {
-        headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-      }),
-      $fetch<any>(`${apiBase.value}/partner/payouts`, {
-        headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-      }),
-      $fetch<any>(`${apiBase.value}/partner/bank-accounts`, {
-        headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-      }),
+      partnerStore.fetchEarnings(),
+      partnerStore.listPayouts(),
+      partnerStore.listBankAccounts(),
     ])
 
     // ── Earnings ──
@@ -341,15 +338,7 @@ const requestPayout = async () => {
 
     console.log('[Payout] Sending payload:', payload)
 
-    const response = await $fetch<any>(`${apiBase.value}/partner/payouts/request`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: payload,
-    })
+    const response = await partnerStore.requestPayout(payload)
 
     if (response?.success) {
       successMessage.value = response.message || 'Payout request submitted!'
@@ -427,20 +416,12 @@ const addBankAccount = async () => {
   errorMessage.value = ''
 
   try {
-    const response = await $fetch<any>(`${apiBase.value}/partner/bank-accounts`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: {
-        bank_name: addAccountForm.value.bank_name,
-        account_number: addAccountForm.value.account_number,
-        account_holder: addAccountForm.value.account_holder,
-        branch: addAccountForm.value.branch || null,
-        is_default: addAccountForm.value.is_default,
-      },
+    const response = await partnerStore.addBankAccount({
+      bank_name: addAccountForm.value.bank_name,
+      account_number: addAccountForm.value.account_number,
+      account_holder: addAccountForm.value.account_holder,
+      branch: addAccountForm.value.branch || null,
+      is_default: addAccountForm.value.is_default,
     })
 
     if (response?.success) {

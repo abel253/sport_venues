@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { extractErrorMessage } from '~/core/errors/error-handler'
+import { useAdminStore } from '~/stores/admin'
 import { useAuthStore } from '~/stores/auth'
 import { useSmasher } from '~/composables/useSmasher'
 
@@ -60,19 +62,9 @@ interface PartnerSubmission {
   created_at: string
 }
 
-const config = useRuntimeConfig()
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 const smasher = useSmasher()
-
-const apiBase = computed(() => {
-  const base = String(config.public.apiBase || 'https://combolojo.etsgood.com/api').replace(/\/+$/, '')
-  return base.endsWith('/api') ? base : `${base}/api`
-})
-
-const authHeaders = () => ({
-  Accept: 'application/json',
-  ...(authStore.token ? { Authorization: `Bearer ${authStore.token}` } : {}),
-})
 
 const activeTab = ref<'settings' | 'submissions'>('settings')
 
@@ -144,9 +136,7 @@ const isFileType = (type: FieldType) => type === 'file' || type === 'document'
 const loadRequirements = async () => {
   loadingRequirements.value = true
   try {
-    const res: any = await $fetch(`${apiBase.value}/admin/verification-requirements`, {
-      headers: authHeaders(),
-    })
+    const res = await adminStore.request('GET', '/admin/verification-requirements')
     const list = res?.data ?? res?.requirements ?? res ?? []
     requirements.value = Array.isArray(list) ? list : []
   } catch (err: any) {
@@ -224,18 +214,10 @@ const saveField = async () => {
     }
 
     if (editingId.value) {
-      await $fetch(`${apiBase.value}/admin/verification-requirements/${editingId.value}`, {
-        method: 'PUT',
-        headers: authHeaders(),
-        body: payload,
-      })
+      await adminStore.request('PUT', `/admin/verification-requirements/${editingId.value}`, payload)
       smasher.success('Verification requirement updated.')
     } else {
-      await $fetch(`${apiBase.value}/admin/verification-requirements`, {
-        method: 'POST',
-        headers: authHeaders(),
-        body: payload,
-      })
+      await adminStore.request('POST', '/admin/verification-requirements', payload)
       smasher.success('Verification requirement added.')
     }
 
@@ -256,10 +238,7 @@ const addPreset = async (preset: (typeof presetTemplates)[number]) => {
   }
 
   try {
-    await $fetch(`${apiBase.value}/admin/verification-requirements`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: {
+    await adminStore.request('POST', '/admin/verification-requirements', {
         label: preset.label,
         field_key: key,
         field_type: preset.field_type,
@@ -270,7 +249,6 @@ const addPreset = async (preset: (typeof presetTemplates)[number]) => {
         accepted_formats: preset.accepted_formats ?? null,
         max_file_size_mb: preset.max_file_size_mb ?? null,
         sort_order: requirements.value.length + 1,
-      },
     })
     smasher.success(`Added "${preset.label}".`)
     await loadRequirements()
@@ -281,11 +259,7 @@ const addPreset = async (preset: (typeof presetTemplates)[number]) => {
 
 const toggleRequirementActive = async (req: VerificationRequirement) => {
   try {
-    await $fetch(`${apiBase.value}/admin/verification-requirements/${req.id}`, {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: { is_active: !req.is_active },
-    })
+    await adminStore.request('PUT', `/admin/verification-requirements/${req.id}`, { is_active: !req.is_active })
     req.is_active = !req.is_active
     smasher.success(`${req.label} is now ${req.is_active ? 'active' : 'inactive'}.`)
   } catch (err: any) {
@@ -298,10 +272,7 @@ const deleteRequirement = async (req: VerificationRequirement) => {
     return
   }
   try {
-    await $fetch(`${apiBase.value}/admin/verification-requirements/${req.id}`, {
-      method: 'DELETE',
-      headers: authHeaders(),
-    })
+    await adminStore.request('DELETE', `/admin/verification-requirements/${req.id}`)
     smasher.success('Requirement deleted.')
     await loadRequirements()
   } catch (err: any) {
@@ -332,9 +303,7 @@ const pendingSubmissionsCount = computed(
 const loadSubmissions = async () => {
   loadingSubmissions.value = true
   try {
-    const res: any = await $fetch(`${apiBase.value}/admin/partner-verifications`, {
-      headers: authHeaders(),
-    })
+    const res = await adminStore.request('GET', '/admin/partner-verifications')
     const list = res?.data ?? res?.submissions ?? res ?? []
     submissions.value = Array.isArray(list) ? list : []
   } catch (err: any) {
@@ -359,13 +328,9 @@ const submitReview = async () => {
 
   submittingReview.value = true
   try {
-    await $fetch(`${apiBase.value}/admin/partner-verifications/${selectedSubmission.value.id}/review`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: {
-        action: reviewAction.value,
-        feedback: reviewFeedback.value.trim() || null,
-      },
+    await adminStore.request('POST', `/admin/partner-verifications/${selectedSubmission.value.id}/review`, {
+      action: reviewAction.value,
+      feedback: reviewFeedback.value.trim() || null,
     })
     smasher.success('Partner verification review saved.')
     selectedSubmission.value = null
@@ -379,10 +344,7 @@ const submitReview = async () => {
 
 const downloadPrivateDocument = async (doc: VerificationDocument) => {
   try {
-    const blob = await $fetch<Blob>(`${apiBase.value}/admin/partner-verifications/documents/${doc.id}`, {
-      headers: authHeaders(),
-      responseType: 'blob',
-    })
+    const blob = await adminStore.downloadBlob(`/admin/partner-verifications/documents/${doc.id}`)
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url

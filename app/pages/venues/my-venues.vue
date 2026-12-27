@@ -12,6 +12,9 @@ useHead({ title: 'My Venues - EthioSport' })
 // ============================================
 // STATE
 // ============================================
+import { useVenuesStore } from '~/stores/venues'
+
+const venuesStore = useVenuesStore()
 const venues = ref([])
 const isLoading = ref(true)
 const error = ref(null)
@@ -27,10 +30,7 @@ const fetchMyVenues = async () => {
   error.value = null
   
   try {
-    const response = await $fetch('/api/my-venues', {
-      headers: { 'Authorization': `Bearer ${userToken.value}` }
-    })
-    venues.value = response.data?.data || []
+    venues.value = await venuesStore.fetchMyVenues()
   } catch (err) {
     error.value = err.data?.message || 'Failed to load venues'
   } finally {
@@ -70,10 +70,7 @@ const deleteVenue = async (id) => {
   if (!confirm('Delete this venue?')) return
   
   try {
-    await $fetch(`/api/venues/${id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${userToken.value}` }
-    })
+    await venuesStore.deleteMyVenue(id)
     venues.value = venues.value.filter(v => v.id !== id)
     showNotification('Venue deleted', 'success')
   } catch (err) {
@@ -83,11 +80,7 @@ const deleteVenue = async (id) => {
 
 const toggleStatus = async (venue) => {
   try {
-    const response = await $fetch(`/api/venues/${venue.id}`, {
-      method: 'PUT',
-      body: { is_active: !venue.is_active },
-      headers: { 'Authorization': `Bearer ${userToken.value}` }
-    })
+    const response = await venuesStore.updateMyVenue(venue.id, { is_active: !venue.is_active })
     if (response.success) {
       venue.is_active = !venue.is_active
       showNotification(`Venue ${venue.is_active ? 'activated' : 'deactivated'}`, 'success')

@@ -200,7 +200,10 @@ interface Partner {
 }
 
 const config = useRuntimeConfig()
+import { useAdminStore } from '~/stores/admin'
+
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 
 const partners = ref<Partner[]>([])
 const loading = ref(false)
@@ -288,9 +291,7 @@ async function loadPartners() {
   loading.value = true
   error.value = ''
   try {
-    const response: any = await $fetch(`${apiBase.value}/admin/partners`, {
-      headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-    })
+    const response: any = await adminStore.request('GET', '/admin/partners')
     partners.value = Array.isArray(response?.data) ? response.data : []
   } catch (err: any) {
     console.error('Load partners error:', err)
@@ -305,15 +306,7 @@ async function changeStatus(partner: Partner, status: 'active' | 'suspended') {
   processingId.value = partner.id
   error.value = ''
   try {
-    await $fetch(`${apiBase.value}/admin/partners/${partner.id}/status`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: { status },
-    })
+    await adminStore.request('PATCH', `/admin/partners/${partner.id}/status`, { status })
     partner.status = status
   } catch (err: any) {
     console.error('Change status error:', err)

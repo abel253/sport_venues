@@ -34,7 +34,10 @@ interface Slot {
    SETUP
    ═══════════════════════════════════════════ */
 const config = useRuntimeConfig()
+import { useVenuesStore } from '~/stores/venues'
+
 const authStore = useAuthStore()
+const venuesStore = useVenuesStore()
 const smasher = useSmasher()
 
 const venues = ref<Venue[]>([])
@@ -79,16 +82,7 @@ const fetchVenues = async () => {
   errorMessage.value = ''
 
   try {
-    const response = await $fetch<any>(`${apiBase.value}/my-venues`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
-
-    const loadedVenues = Array.isArray(response)
-      ? response
-      : (response?.data || response?.venues || [])
+    const loadedVenues = await venuesStore.fetchMyVenues()
 
     venues.value = Array.isArray(loadedVenues) ? loadedVenues : []
 
@@ -120,15 +114,7 @@ const fetchSlots = async () => {
   timeSlots.value = []
 
   try {
-    const response = await $fetch<any>(
-      `${apiBase.value}/my-venues/${selectedVenueId.value}/schedule?date=${selectedDate.value}&field_id=${selectedVenueId.value}`,
-      {
-        headers: {
-          Authorization: `Bearer ${getToken()}`,
-          Accept: 'application/json',
-        },
-      }
-    )
+    const response = await venuesStore.fetchSchedule(selectedVenueId.value, selectedDate.value)
 
     const loadedSlots = Array.isArray(response)
       ? response
@@ -174,25 +160,14 @@ const handleSlotClick = async (slot: Slot) => {
   togglingSlotId.value = slot.id
 
   try {
-    const res: any = await $fetch(
-      `${apiBase.value}/my-venues/${selectedVenueId.value}/schedule/toggle-block`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${getToken()}`,
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: {
-          field_id: selectedVenueId.value,
-          venue_id: selectedVenueId.value,
-          date: selectedDate.value,
-          hour: slot.id,
-          time_slot: slot.time,
-          status: nextStatus === 'blocked' ? 'closed' : 'open',
-        },
-      }
-    )
+    const res: any = await venuesStore.toggleScheduleBlock(selectedVenueId.value, {
+      field_id: selectedVenueId.value,
+      venue_id: selectedVenueId.value,
+      date: selectedDate.value,
+      hour: slot.id,
+      time_slot: slot.time,
+      status: nextStatus === 'blocked' ? 'closed' : 'open',
+    })
 
     smasher.success(
       res?.message ||

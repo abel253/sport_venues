@@ -120,7 +120,10 @@ definePageMeta({ layout: 'admin' })
 
 const route = useRoute()
 const config = useRuntimeConfig()
+import { useAdminStore } from '~/stores/admin'
+
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 
 const payout = ref<any>(null)
 const loading = ref(true)
@@ -179,12 +182,7 @@ async function loadPayout() {
   loading.value = true
   error.value = ''
   try {
-    const response: any = await $fetch(`${apiBase.value}/admin/payouts/${route.params.id}`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
+    const response: any = await adminStore.request('GET', `/admin/payouts/${route.params.id}`)
     payout.value = response?.data || response
   } catch (err: any) {
     console.error('Load payout error:', err)

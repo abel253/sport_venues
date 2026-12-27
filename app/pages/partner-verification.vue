@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { extractErrorMessage } from '~/core/errors/error-handler'
 import { useAuthStore } from '~/stores/auth'
+import { usePartnerStore } from '~/stores/partner'
 import { useSmasher } from '~/composables/useSmasher'
 
 definePageMeta({
@@ -30,19 +32,9 @@ interface VerificationDocument {
   original_name: string
 }
 
-const config = useRuntimeConfig()
 const authStore = useAuthStore()
+const partnerStore = usePartnerStore()
 const smasher = useSmasher()
-
-const apiBase = computed(() => {
-  const base = String(config.public.apiBase || 'https://combolojo.etsgood.com/api').replace(/\/+$/, '')
-  return base.endsWith('/api') ? base : `${base}/api`
-})
-
-const authHeaders = () => ({
-  Accept: 'application/json',
-  ...(authStore.token ? { Authorization: `Bearer ${authStore.token}` } : {}),
-})
 
 const loading = ref(true)
 const submitting = ref(false)
@@ -145,8 +137,8 @@ const loadVerificationData = async () => {
     }
 
     const [reqRes, statusRes]: any[] = await Promise.all([
-      $fetch(`${apiBase.value}/partner/verification/requirements`, { headers: authHeaders() }).catch(() => null),
-      $fetch(`${apiBase.value}/partner/verification/status`, { headers: authHeaders() }).catch(() => null),
+      partnerStore.getVerificationRequirements().catch(() => null),
+      partnerStore.getVerificationStatus().catch(() => null),
     ])
 
     const reqList = reqRes?.data ?? reqRes?.requirements ?? reqRes ?? []
@@ -206,11 +198,7 @@ const submitVerification = async () => {
       }
     }
 
-    const res: any = await $fetch(`${apiBase.value}/partner/verification/submit`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: fd,
-    })
+    const res = await partnerStore.submitVerification(fd)
 
     smasher.success(res?.message || 'Verification submitted! Your application is now pending Admin review.')
     isEditingSubmission.value = false
@@ -219,7 +207,7 @@ const submitVerification = async () => {
     }
     await loadVerificationData()
   } catch (err: any) {
-    smasher.error(err?.data?.message || 'Failed to submit partner verification.')
+    smasher.error(extractErrorMessage(err, 'Failed to submit partner verification.'))
   } finally {
     submitting.value = false
   }

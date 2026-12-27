@@ -454,12 +454,8 @@ const removeAvatar = () => {
    ═══════════════════════════════════════════ */
 const loadProfile = async () => {
   try {
-    const res: any = await $fetch(`${apiBase.value}/auth/me`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
+    const fetched = await authStore.fetchUser()
+    const res = fetched ? { user: fetched } : null
 
     const user = res?.user ?? res?.data ?? null
     if (user) {
@@ -505,14 +501,7 @@ const updateProfile = async () => {
 
     fd.append('_method', 'PUT')
 
-    const res: any = await $fetch(`${apiBase.value}/auth/profile`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-      body: fd,
-    })
+    const res: any = await authStore.updateProfile(fd)
 
     const updated = res?.user ?? res?.data ?? null
     if (updated) {

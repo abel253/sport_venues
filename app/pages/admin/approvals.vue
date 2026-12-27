@@ -316,7 +316,10 @@ definePageMeta({
   layout: 'admin'
 })
 
+import { useAdminStore } from '~/stores/admin'
+
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 const router = useRouter()
 const config = useRuntimeConfig()
 
@@ -351,14 +354,8 @@ const apiRequest = (path, options = {}) => {
     throw new Error('Your login session has expired. Please log in again.')
   }
 
-  return $fetch(`${apiBase.value}${path}`, {
-    ...options,
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${authStore.token}`,
-      ...options.headers
-    }
-  })
+  const method = String(options.method || 'GET').toUpperCase()
+  return adminStore.request(method, path, options.body, options.query)
 }
 
 /*

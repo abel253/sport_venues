@@ -9,6 +9,9 @@ useSeoMeta({
   description: 'Contact ComboLojoSPORT for venue booking support, questions and feedback.'
 })
 
+import { useContactStore } from '~/stores/contact'
+
+const contactStore = useContactStore()
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
 const smasher = useSmasher()
@@ -103,11 +106,7 @@ async function sendMessage() {
       headers.Authorization = `Bearer ${authStore.token}`
     }
 
-    const res: any = await $fetch(`${apiBase}/contact`, {
-      method: 'POST',
-      headers,
-      body: data
-    })
+    const res = await contactStore.submitMessage(data)
 
     const msg =
       res?.message ||

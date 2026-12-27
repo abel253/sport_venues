@@ -5,7 +5,10 @@ import { useAuthStore } from '@/stores/auth'
 import { isPartnerRole } from '~/utils/accountRoles'
 
 const router = useRouter()
+import { useVenuesStore } from '~/stores/venues'
+
 const authStore = useAuthStore()
+const venuesStore = useVenuesStore()
 const authChecked = ref(false)
 
 definePageMeta({
@@ -192,13 +195,7 @@ const submitVenue = async () => {
     formData.append('status', 'pending')
     formData.append('is_active', '0')
     
-    const response = await $fetch(`${API_BASE}/venues`, {
-      method: 'POST',
-      body: formData,
-      headers: {
-        'Authorization': `Bearer ${authStore.token}`
-      }
-    })
+    const response = await venuesStore.createVenue(formData)
     
     if (response.success) {
       successMessage.value = response.message || '🎉 Venue registered successfully! Please wait for admin approval.'

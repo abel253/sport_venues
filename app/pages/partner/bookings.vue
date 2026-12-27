@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
+import { extractErrorMessage } from '~/core/errors/error-handler'
 import { useAuthStore } from '~/stores/auth'
+import { useBookingsStore } from '~/stores/bookings'
+import { useVenuesStore } from '~/stores/venues'
 import { useSmasher } from '~/composables/useSmasher'
 
 definePageMeta({
@@ -46,6 +49,8 @@ interface Stats {
 
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
+const bookingsStore = useBookingsStore()
+const venuesStore = useVenuesStore()
 const smasher = useSmasher()
 
 const bookings = ref<Booking[]>([])
@@ -88,21 +93,7 @@ const createForm = reactive({
   special_requests: '',
 })
 
-const apiBase = computed(() => {
-  const base = String(config.public.apiBase || 'https://combolojo.etsgood.com/api').replace(/\/+$/, '')
-  return base.endsWith('/api') ? base : `${base}/api`
-})
 
-const getToken = (): string => {
-  if (authStore?.token) return String(authStore.token)
-  if (import.meta.client) {
-    const c = useCookie<string | null>('auth_token')
-    if (c.value) return c.value
-    const ls = localStorage.getItem('auth_token') || localStorage.getItem('token')
-    if (ls) return ls
-  }
-  return ''
-}
 
 const normalizeSource = (b: Booking) => {
   const raw = String(b.booking_source || b.source || '').trim().toLowerCase()
@@ -122,10 +113,8 @@ const sourceLabel = (b: Booking) => {
 
 const fetchMyVenues = async () => {
   try {
-    const res: any = await $fetch(`${apiBase.value}/my-venues`, {
-      headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-    })
-    const list = Array.isArray(res) ? res : (res?.data || res?.venues || [])
+    const list = await venuesStore.fetchMyVenues()
+    // list already normalized by venuesStore
     myVenues.value = Array.isArray(list) ? list : []
     if (myVenues.value.length > 0 && !createForm.venue_id) {
       createForm.venue_id = myVenues.value[0]!.id
@@ -140,16 +129,12 @@ const fetchBookings = async () => {
   errorMessage.value = ''
 
   try {
-    const params = new URLSearchParams()
-    if (statusFilter.value !== 'All') params.append('status', statusFilter.value)
-    if (dateFilter.value) params.append('date', dateFilter.value)
+    const query: Record<string, string> = {}
+    if (statusFilter.value !== 'All') query.status = statusFilter.value
+    if (dateFilter.value) query.date = dateFilter.value
+    const loaded = await bookingsStore.fetchPartnerBookingsRaw(query)
 
-    const url = `${apiBase.value}/partner/bookings${params.toString() ? '?' + params.toString() : ''}`
-    const response = await $fetch<any>(url, {
-      headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-    })
-
-    const loaded = Array.isArray(response) ? response : (response?.data || [])
+    // loaded already normalized by bookingsStore
     bookings.value = Array.isArray(loaded) ? loaded : []
   } catch (e: any) {
     console.error('Error fetching bookings:', e)
@@ -162,10 +147,8 @@ const fetchBookings = async () => {
 
 const fetchStats = async () => {
   try {
-    const response = await $fetch<any>(`${apiBase.value}/partner/bookings/stats`, {
-      headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-    })
-    const data = response?.data || response
+    const data = await bookingsStore.fetchPartnerStats()
+    // data already normalized by bookingsStore
     stats.value = {
       total: Number(data?.total ?? 0),
       confirmed: Number(data?.confirmed ?? 0),
@@ -217,10 +200,7 @@ const createEstimatedPrice = computed(() => {
 const confirmBooking = async (booking: Booking) => {
   isSaving.value = true
   try {
-    await $fetch(`${apiBase.value}/partner/bookings/${booking.id}/confirm`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-    })
+    await bookingsStore.confirmPartnerBooking(booking.id)
     smasher.success('Booking confirmed!')
     successMessage.value = 'Booking confirmed!'
     await Promise.all([fetchBookings(), fetchStats()])
@@ -239,10 +219,7 @@ const rejectBooking = async (booking: Booking) => {
 
   isSaving.value = true
   try {
-    await $fetch(`${apiBase.value}/partner/bookings/${booking.id}/reject`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-    })
+    await bookingsStore.rejectPartnerBooking(booking.id)
     smasher.success('Booking rejected.')
     successMessage.value = 'Booking rejected.'
     await Promise.all([fetchBookings(), fetchStats()])
@@ -267,14 +244,7 @@ const submitManualBooking = async () => {
     const startH = String(createForm.start_hour).padStart(2, '0')
     const endH = String(createForm.start_hour + createForm.duration).padStart(2, '0')
 
-    await $fetch(`${apiBase.value}/bookings`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: {
+    await bookingsStore.createBooking({
         venue_id: Number(createForm.venue_id),
         field_id: Number(createForm.venue_id),
         user_name: createForm.user_name.trim(),
@@ -291,7 +261,6 @@ const submitManualBooking = async () => {
         payment_status: createForm.payment_status,
         booking_source: 'partner',
         special_requests: createForm.special_requests.trim() || null,
-      },
     })
 
     smasher.success('Manual booking created!')

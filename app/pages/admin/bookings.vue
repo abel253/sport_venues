@@ -5,7 +5,11 @@ import {
   Eye, FileDown, ImageIcon, List, Loader2, Maximize2, Plus, RefreshCw, RotateCw,
   Search, X, XCircle, ZoomIn, ZoomOut
 } from 'lucide-vue-next'
+import { resolveStorageUrl } from '~/core/config/storage.config'
+import { extractErrorMessage } from '~/core/errors/error-handler'
 import { useAuthStore } from '~/stores/auth'
+import { useAdminStore } from '~/stores/admin'
+import { useBookingsStore } from '~/stores/bookings'
 import { useSmasher } from '~/composables/useSmasher'
 
 definePageMeta({ layout: 'admin' })
@@ -59,6 +63,8 @@ interface VenueOption {
 
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
+const bookingsStore = useBookingsStore()
 const smasher = useSmasher()
 
 const sourceTabs = [
@@ -134,13 +140,7 @@ const CHAPA_FALLBACK =
     </svg>
   `)
 
-const apiBase = computed(() => {
-  const base = String(config.public.apiBase || 'https://combolojo.etsgood.com/api').replace(/\/+$/, '')
-  return base.endsWith('/api') ? base : `${base}/api`
-})
 
-const storageBase = computed(() => apiBase.value.replace(/\/api$/, ''))
-const getToken = () => authStore.token || useCookie('auth_token').value || ''
 
 const normalizeSource = (booking: Booking): string => {
   const raw = String(booking.booking_source || booking.source || '').trim().toLowerCase()
@@ -230,11 +230,7 @@ const loadBookings = async () => {
   isLoading.value = true
   errorMessage.value = ''
   try {
-    const response = await $fetch<any>(`${apiBase.value}/admin/bookings-list`, {
-      headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-    })
-    const payload = response?.data ?? response
-    const rows = Array.isArray(payload) ? payload : payload?.data || payload?.bookings || []
+    const rows = await bookingsStore.fetchAdminBookingsRaw()
     bookings.value = Array.isArray(rows) ? rows : []
   } catch (error: any) {
     console.error('Failed to load bookings:', error)
@@ -249,10 +245,7 @@ const loadBookings = async () => {
 
 const loadVenues = async () => {
   try {
-    const res: any = await $fetch(`${apiBase.value}/admin/venues`, {
-      headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-    })
-    const list = Array.isArray(res) ? res : (res?.data || res?.venues || [])
+    const list = await adminStore.listVenues()
     venues.value = Array.isArray(list) ? list : []
   } catch {
     venues.value = []
@@ -263,10 +256,11 @@ const updateBookingStatus = async (booking: Booking, action: 'confirm' | 'reject
   updatingBookingId.value = booking.id
   errorMessage.value = ''
   try {
-    await $fetch(`${apiBase.value}/admin/bookings/${booking.id}/${action}`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/json' },
-    })
+    if (action === 'confirm') {
+      await bookingsStore.confirmAdminBooking(booking.id)
+    } else {
+      await bookingsStore.rejectAdminBooking(booking.id)
+    }
     smasher.success(`Booking ${action === 'confirm' ? 'confirmed' : 'rejected'}.`)
     await loadBookings()
   } catch (error: any) {
@@ -281,15 +275,7 @@ const updateBookingStatus = async (booking: Booking, action: 'confirm' | 'reject
 const cancelBooking = async (booking: Booking) => {
   updatingBookingId.value = booking.id
   try {
-    await $fetch(`${apiBase.value}/admin/bookings/${booking.id}/status`, {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: { status: 'cancelled' },
-    })
+    await bookingsStore.updateAdminBookingStatus(booking.id, { status: 'cancelled' })
     smasher.success('Booking cancelled.')
     await loadBookings()
   } catch (error: any) {
@@ -310,18 +296,10 @@ const saveEditBooking = async () => {
   if (!editingBooking.value) return
   savingEdit.value = true
   try {
-    await $fetch(`${apiBase.value}/admin/bookings/${editingBooking.value.id}/status`, {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: {
-        status: editForm.status,
-        payment_status: editForm.payment_status,
-        special_requests: editForm.special_requests,
-      },
+    await bookingsStore.updateAdminBookingStatus(editingBooking.value.id, {
+      status: editForm.status as any,
+      paymentStatus: editForm.payment_status as any,
+      specialRequests: editForm.special_requests,
     })
     smasher.success('Booking updated.')
     editingBooking.value = null
@@ -343,14 +321,7 @@ const submitCreateBooking = async () => {
   try {
     const startHour = String(createForm.start_hour).padStart(2, '0')
     const endHour = String(createForm.start_hour + createForm.duration).padStart(2, '0')
-    await $fetch(`${apiBase.value}/bookings`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: {
+    await bookingsStore.createBooking({
         venue_id: Number(createForm.venue_id),
         field_id: Number(createForm.venue_id),
         user_name: createForm.user_name.trim(),
@@ -368,7 +339,6 @@ const submitCreateBooking = async () => {
         status: createForm.status,
         booking_source: 'admin',
         special_requests: createForm.special_requests.trim() || null,
-      },
     })
     smasher.success('Manual booking created!')
     showCreateModal.value = false
@@ -423,7 +393,7 @@ const getScreenshotUrl = (booking: Booking): string | null => {
   if (raw) {
     if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('data:')) return raw
     const clean = raw.replace(/^\/+/, '')
-    return `${storageBase.value}/storage/${clean}`
+    return `${String(config.public.apiBase || '').replace(/\/api\/?$/, '')}/storage/${clean}`
   }
   if (isChapaPayment(booking)) return CHAPA_DEFAULT_IMAGE
   return null

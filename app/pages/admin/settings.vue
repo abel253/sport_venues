@@ -526,7 +526,10 @@ const ToggleRow = defineComponent({
    SETUP
    ═══════════════════════════════════════════ */
 const config = useRuntimeConfig()
+import { useAdminStore } from '~/stores/admin'
+
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 const route = useRoute()
 
 const saving = ref(false)
@@ -621,12 +624,7 @@ const getToken = (): string => {
 const loadSettings = async () => {
   loading.value = true
   try {
-    const res: any = await $fetch(`${apiBase.value}/admin/settings`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
+    const res: any = await adminStore.request('GET', '/admin/settings')
 
     const data = res?.data ?? res ?? {}
     Object.keys(settings).forEach((key) => {
@@ -649,15 +647,7 @@ const saveAll = async () => {
   status.text = ''
 
   try {
-    await $fetch(`${apiBase.value}/admin/settings`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: settings,
-    })
+    await adminStore.request('POST', '/admin/settings', settings)
 
     status.text = 'All settings saved successfully!'
     status.isError = false
@@ -680,13 +670,7 @@ const saveAll = async () => {
 const clearCache = async () => {
   if (!confirm('Clear the platform cache?')) return
   try {
-    await $fetch(`${apiBase.value}/admin/settings/clear-cache`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
+    await adminStore.request('POST', '/admin/settings/clear-cache')
     status.text = 'Cache cleared successfully.'
     status.isError = false
   } catch (e: any) {
@@ -697,12 +681,7 @@ const clearCache = async () => {
 
 const exportBackup = async () => {
   try {
-    const blob = await $fetch(`${apiBase.value}/admin/settings/backup`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-      },
-      responseType: 'blob',
-    })
+    const blob = await adminStore.downloadBlob('/admin/settings/backup')
 
     const url = URL.createObjectURL(blob as Blob)
     const a = document.createElement('a')

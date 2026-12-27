@@ -7,6 +7,9 @@ useSeoMeta({
 
 const androidDownloadUrl = 'https://combolojo.etsgood.com/combolojo.apk'
 const route = useRoute()
+import { useVenuesStore } from '~/stores/venues'
+
+const venuesStore = useVenuesStore()
 const config = useRuntimeConfig()
 const iosDownloadUrl = String(config.public.iosAppUrl || '').trim()
 const apiBase = String(config.public.apiBase || 'https://combolojo.etsgood.com/api').replace(/\/+$/, '')
@@ -24,7 +27,7 @@ const {
 } = await useAsyncData(
   () => `download-app-venue-${selectedVenueId.value}`,
   () => selectedVenueId.value
-    ? $fetch(`${apiBase}/venues/${encodeURIComponent(selectedVenueId.value)}`)
+    ? venuesStore.fetchRawVenueDetails(selectedVenueId.value)
     : Promise.resolve(null),
   { watch: [selectedVenueId], default: () => null }
 )

@@ -10,6 +10,7 @@ import {
   Send,
 } from 'lucide-vue-next'
 import { useAuthStore } from '~/stores/auth'
+import { useContactStore } from '~/stores/contact'
 import { useSmasher } from '~/composables/useSmasher'
 
 definePageMeta({ middleware: ['auth'] })
@@ -31,6 +32,7 @@ interface UserContactMessage {
 const route = useRoute()
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
+const contactStore = useContactStore()
 const smasher = useSmasher()
 
 const apiBase = computed(() => {
@@ -54,17 +56,7 @@ const fetchMyMessages = async () => {
   if (!authStore.token) return
   loading.value = true
   try {
-    const res: any = await $fetch(`${apiBase.value}/my-contact-messages`, {
-      headers: {
-        Authorization: `Bearer ${authStore.token}`,
-        Accept: 'application/json',
-      },
-    })
-    const list = Array.isArray(res?.data)
-      ? res.data
-      : Array.isArray(res)
-        ? res
-        : []
+    const list = await contactStore.listMyMessages()
     messages.value = list
   } catch (error: any) {
     smasher.error(error?.data?.message || 'Could not load your messages.')

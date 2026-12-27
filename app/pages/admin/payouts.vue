@@ -690,7 +690,10 @@ interface Transaction {
    SETUP
    ═══════════════════════════════════════════ */
 const config = useRuntimeConfig()
+import { useAdminStore } from '~/stores/admin'
+
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 
 const loading = ref(false)
 const error = ref('')
@@ -855,8 +858,8 @@ const loadData = async () => {
     }
 
     const [walletRes, payoutsRes]: any = await Promise.all([
-      $fetch(`${apiBase.value}/admin/wallet`, { headers }),
-      $fetch(`${apiBase.value}/admin/payouts`, { headers }),
+      adminStore.request('GET', '/admin/wallet'),
+      adminStore.request('GET', '/admin/payouts'),
     ])
 
     // Wallet
@@ -913,17 +916,11 @@ const processPayout = async (payout: Payout, action: 'approve' | 'reject') => {
   success.value = ''
 
   try {
-    await $fetch(`${apiBase.value}/admin/payouts/${payout.id}/${action}`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: action === 'reject'
-        ? { reason: rejectionReason.value }
-        : {},
-    })
+    await adminStore.request(
+      'PATCH',
+      `/admin/payouts/${payout.id}/${action}`,
+      action === 'reject' ? { reason: rejectionReason.value } : {},
+    )
 
     success.value = action === 'approve'
       ? `Payout of ${formatMoney(payout.amount)} approved!`

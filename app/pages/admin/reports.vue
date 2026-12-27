@@ -489,7 +489,10 @@ interface Summary {
    SETUP
    ═══════════════════════════════════════════ */
 const config = useRuntimeConfig()
+import { useAdminStore } from '~/stores/admin'
+
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 
 const loading = ref(false)
 const error = ref('')
@@ -712,16 +715,10 @@ const loadReports = async () => {
   const range = currentRange.value
 
   try {
-    const res: any = await $fetch(`${apiBase.value}/admin/reports`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-      query: {
-        start: range.start,
-        end:   range.end,
-        range: dateRange.value,
-      },
+    const res: any = await adminStore.request('GET', '/admin/reports', undefined, {
+      start: range.start,
+      end:   range.end,
+      range: dateRange.value,
     })
 
     const d = res?.data ?? res ?? {}

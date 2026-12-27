@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useAuthStore } from '~/stores/auth'
+import { useBookingsStore } from '~/stores/bookings'
+import { useVenuesStore } from '~/stores/venues'
 import { useSmasher } from '~/composables/useSmasher'
 
 interface Slot {
@@ -27,6 +29,8 @@ const emit = defineEmits<{
 
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
+const venuesStore = useVenuesStore()
+const bookingsStore = useBookingsStore()
 const smasher = useSmasher()
 
 const apiBase = computed(() => {
@@ -70,29 +74,24 @@ const fetchAvailableSlots = async () => {
   loading.value = true
   selectedSlotId.value = null
   try {
-    const res: any = await $fetch(`${apiBase.value}/available-time-slots`, {
-      query: {
-        venue_id: activeFieldId.value,
-        field_id: activeFieldId.value,
-        date: dateIso.value,
-      },
-      headers: { Accept: 'application/json' },
+    const domainSlots = await venuesStore.fetchAvailability({
+      venueId: activeFieldId.value,
+      fieldId: activeFieldId.value,
+      date: dateIso.value,
+      includeClosed: true,
     })
 
-    const raw = Array.isArray(res) ? res : (res?.slots || res?.data || [])
-    slots.value = Array.isArray(raw)
-      ? raw.map((s: any, idx: number) => ({
-          id: Number(s.id ?? s.hour ?? idx + 1),
-          time: String(s.time || s.time_slot || ''),
-          price: s.price ?? s.price_per_hour ?? 0,
-          status:
-            s.status === 'closed' || s.status === 'blocked' || s.is_blocked
-              ? 'closed'
-              : s.status === 'booked' || s.is_booked || s.isBooked
-                ? 'booked'
-                : 'available',
-        }))
-      : []
+    slots.value = domainSlots.map((ds) => ({
+      id: ds.id,
+      time: ds.time,
+      price: 0,
+      status:
+        ds.status === 'CLOSED' || ds.status === 'BLOCKED'
+          ? 'closed'
+          : ds.status === 'BOOKED'
+            ? 'booked'
+            : 'available',
+    }))
   } catch (error: any) {
     slots.value = []
     smasher.error(error?.data?.message || 'Unable to load available time slots.')
@@ -136,20 +135,12 @@ const confirmBooking = async () => {
 
   bookingSubmitting.value = true
   try {
-    await $fetch(`${apiBase.value}/bookings`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${authStore.token}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: {
-        venue_id: activeFieldId.value,
-        field_id: activeFieldId.value,
-        date: dateIso.value,
-        hour: selectedSlot.value.id,
-        time_slot: selectedSlot.value.time,
-      },
+    await bookingsStore.createBooking({
+      venue_id: activeFieldId.value,
+      field_id: activeFieldId.value,
+      date: dateIso.value,
+      hour: selectedSlot.value.id,
+      time_slot: selectedSlot.value.time,
     })
 
     smasher.success(`Booked ${selectedSlot.value.time} successfully!`)

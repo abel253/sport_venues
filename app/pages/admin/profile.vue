@@ -316,7 +316,10 @@ definePageMeta({ layout: 'admin' })
    SETUP
    ═══════════════════════════════════════════ */
 const config = useRuntimeConfig()
+import { useAdminStore } from '~/stores/admin'
+
 const authStore = useAuthStore()
+const adminStore = useAdminStore()
 
 const isLoading = ref(false)
 const selectedFile = ref<File | null>(null)
@@ -430,12 +433,8 @@ const removeAvatar = () => {
    ═══════════════════════════════════════════ */
 const loadProfile = async () => {
   try {
-    const res: any = await $fetch(`${apiBase.value}/auth/me`, {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-    })
+    const fetched = await authStore.fetchUser()
+    const res = fetched ? { user: fetched } : null
 
     const user = res?.user ?? res?.data ?? null
     if (user) {
@@ -485,14 +484,7 @@ const updateProfile = async () => {
     // Laravel method spoofing for multipart PUT
     fd.append('_method', 'POST')
 
-    const res: any = await $fetch(`${apiBase.value}/admin/profile`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-        Accept: 'application/json',
-      },
-      body: fd,
-    })
+    const res: any = await adminStore.request('POST', '/admin/profile', fd)
 
     // Update store & bust avatar cache globally
     const updated = res?.user ?? res?.data ?? null

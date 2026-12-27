@@ -1,36 +1,72 @@
-import axios from 'axios'
+import { createUseCases } from '~/application/index'
+import { authStorage } from '~/core/auth/auth-storage'
+import { normalizeApiBase } from '~/core/config/api.config'
+import { createHttpClient } from '~/core/http/http-client'
+import type { HttpRequestOptions } from '~/core/http/http.types'
+import { createRepositories } from '~/infrastructure/index'
 
+interface LegacyAxiosRequestConfig {
+  params?: Record<string, unknown>
+  headers?: Record<string, string>
+  timeout?: number
+}
+
+/**
+ * Provides a single Nuxt-native ($fetch) HTTP client and DI composition root:
+ * - `$http`: Clean Architecture typed client returning `T` directly.
+ * - `$repositories`: Infrastructure repository implementations.
+ * - `$useCases`: Application layer use cases.
+ * - `$api`: Backward-compatible adapter returning `{ data: T }` for legacy `services/*.ts`.
+ */
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig()
-  const configuredBase = String(config.public.apiBase || 'http://127.0.0.1:8000').replace(/\/+$/, '')
-  const apiBase = configuredBase.endsWith('/api') ? configuredBase : `${configuredBase}/api`
+  const getApiBase = () => normalizeApiBase(String(config.public.apiBase || ''))
 
-  const api = axios.create({
-    baseURL: apiBase,
-    headers: { Accept: 'application/json' },
-    timeout: 30000,
-  })
-
-  api.interceptors.request.use((request) => {
-    const token = localStorage.getItem('auth_token') || localStorage.getItem('token')
-    if (token) request.headers.Authorization = `Bearer ${token}`
-    return request
-  })
-
-  api.interceptors.response.use(
-    (response) => response,
-    (error) => {
-      if (error.response?.status === 401) {
-        localStorage.removeItem('auth_token')
-        localStorage.removeItem('token')
-        localStorage.removeItem('auth_user')
-        localStorage.removeItem('userRole')
+  const http = createHttpClient({
+    getBaseUrl: getApiBase,
+    getToken: () => authStorage.readToken(),
+    onUnauthorized: () => {
+      authStorage.clear()
+      if (import.meta.client) {
         const tokenCookie = useCookie<string | null>('auth_token')
         tokenCookie.value = null
       }
-      return Promise.reject(error)
     },
-  )
+    defaultTimeout: 30_000,
+  })
 
-  return { provide: { api } }
+  const toOptions = (cfg?: LegacyAxiosRequestConfig): HttpRequestOptions | undefined =>
+    cfg
+      ? { params: cfg.params, headers: cfg.headers, timeout: cfg.timeout }
+      : undefined
+
+  const api = {
+    get: async <T = any>(path: string, cfg?: LegacyAxiosRequestConfig) => ({
+      data: await http.get<T>(path, toOptions(cfg)),
+    }),
+    post: async <T = any>(path: string, body?: unknown, cfg?: LegacyAxiosRequestConfig) => ({
+      data: await http.post<T>(path, body, toOptions(cfg)),
+    }),
+    put: async <T = any>(path: string, body?: unknown, cfg?: LegacyAxiosRequestConfig) => ({
+      data: await http.put<T>(path, body, toOptions(cfg)),
+    }),
+    patch: async <T = any>(path: string, body?: unknown, cfg?: LegacyAxiosRequestConfig) => ({
+      data: await http.patch<T>(path, body, toOptions(cfg)),
+    }),
+    delete: async <T = any>(path: string, cfg?: LegacyAxiosRequestConfig) => ({
+      data: await http.delete<T>(path, toOptions(cfg)),
+    }),
+  }
+
+  const repositories = createRepositories(http, getApiBase())
+  const useCases = createUseCases(repositories)
+
+  return {
+    provide: {
+      http,
+      repositories,
+      useCases,
+      api,
+    },
+  }
 })
