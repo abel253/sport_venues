@@ -201,21 +201,7 @@
           </button>
 
           <!-- NOTIFICATIONS -->
-          <button
-            type="button"
-            class="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-            title="Notifications"
-            aria-label="Notifications"
-            @click="openNotifications"
-          >
-            <Icon name="lucide:bell" class="h-5 w-5" />
-            <span
-              v-if="notifications > 0"
-              class="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#16A34A] px-1 text-[9px] font-black text-white ring-2 ring-white"
-            >
-              {{ notifications }}
-            </span>
-          </button>
+          <NotificationBell />
 
           <!-- PROFILE -->
           <div ref="profileRef" class="relative">
@@ -228,10 +214,11 @@
             >
               <div class="h-9 w-9 overflow-hidden rounded-full bg-emerald-100">
                 <img
-                  v-if="avatarUrl"
+                  v-if="avatarUrl && !avatarFailed"
                   :src="avatarUrl"
                   :alt="userName"
                   class="h-full w-full object-cover"
+                  @error="onAvatarError"
                 />
                 <div
                   v-else
@@ -263,10 +250,11 @@
                   <div class="flex items-center gap-3">
                     <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-emerald-100">
                       <img
-                        v-if="avatarUrl"
+                        v-if="avatarUrl && !avatarFailed"
                         :src="avatarUrl"
                         :alt="userName"
                         class="h-full w-full object-cover"
+                        @error="onAvatarError"
                       />
                       <div
                         v-else
@@ -333,7 +321,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
@@ -403,28 +391,28 @@ const userInitial = computed(() =>
   userName.value.charAt(0).toUpperCase() || 'P'
 )
 
+import { resolveAvatarUrl } from '~/composables/useUserAvatar'
+
 /* AVATAR */
+const avatarFailed = ref(false)
+
 const avatarUrl = computed(() => {
-  const avatar =
+  const raw =
+    currentUser.value?.avatar_url ||
     currentUser.value?.avatar ||
     currentUser.value?.profile_photo_url ||
     currentUser.value?.profilePhoto ||
     ''
-
-  if (!avatar) return ''
-
-  const avatarString = String(avatar)
-
-  if (/^https?:\/\//i.test(avatarString)) {
-    return avatarString
-  }
-
-  const baseUrl = String(
-    config.public.apiBase || 'http://127.0.0.1:8001'
-  ).replace(/\/+$/, '')
-
-  return `${baseUrl}/${avatarString.replace(/^\/+/, '')}`
+  return resolveAvatarUrl(raw, config.public.apiBase, authStore.avatarVersion) || ''
 })
+
+watch(avatarUrl, () => {
+  avatarFailed.value = false
+})
+
+function onAvatarError() {
+  avatarFailed.value = true
+}
 
 /* VIEW SITE */
 function openPublicWebsite() {

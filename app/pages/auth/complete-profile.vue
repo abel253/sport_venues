@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '~/stores/auth'
+import { getInternalRedirect } from '~/utils/internalRedirect'
+import { getAccountLandingPath } from '~/utils/accountRoles'
 
 definePageMeta({
   layout: false,
@@ -14,31 +16,13 @@ const isDrawerOpen = ref(false)
 const initialMode = computed(() =>
   route.query.mode === 'register' ? 'register' : 'login'
 )
-
-const resolveDashboard = () => {
-  const role = String(authStore.user?.role || '')
-    .trim()
-    .toLowerCase()
-
-  if (role === 'admin') return '/admin'
-  if (role === 'partner' || role === 'owner') return '/partner'
-  return '/'
-}
+const redirectTarget = computed(() => getInternalRedirect(route.query.redirect) || '')
 
 onMounted(() => {
   authStore.init()
 
   if (authStore.token) {
-    const redirect = route.query.redirect
-    if (
-      typeof redirect === 'string' &&
-      redirect.startsWith('/') &&
-      !redirect.startsWith('//')
-    ) {
-      router.replace(redirect)
-    } else {
-      router.replace(resolveDashboard())
-    }
+    router.replace(getAccountLandingPath(authStore.user, redirectTarget.value))
     return
   }
 
@@ -65,6 +49,7 @@ const handleClose = () => {
     <AuthDrawer
       v-model="isDrawerOpen"
       :initial-mode="initialMode"
+      :redirect-to="redirectTarget"
       @close="handleClose"
     />
   </main>

@@ -2,6 +2,8 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useAuthStore } from '~/stores/auth'
 import HomePage from '~/pages/index.vue'
+import { getInternalRedirect } from '~/utils/internalRedirect'
+import { getAccountLandingPath } from '~/utils/accountRoles'
 
 definePageMeta({
   layout: false,
@@ -19,34 +21,10 @@ const initialMode = computed<'login' | 'register'>(() =>
   route.query.mode === 'register' ? 'register' : 'login'
 )
 
-const redirectTarget = computed(() =>
-  typeof route.query.redirect === 'string' ? route.query.redirect : ''
-)
-
-const dashboardLink = computed(() => {
-  const role = String(authStore.user?.role || '')
-    .trim()
-    .toLowerCase()
-
-  if (role === 'admin') return '/admin'
-  if (role === 'partner' || role === 'owner') return '/partner'
-
-  return '/'
-})
+const redirectTarget = computed(() => getInternalRedirect(route.query.redirect) || '')
 
 const resolveRedirect = (): string => {
-  const redirect = redirectTarget.value
-
-  // Prevent external redirects
-  if (
-    typeof redirect === 'string' &&
-    redirect.startsWith('/') &&
-    !redirect.startsWith('//')
-  ) {
-    return redirect
-  }
-
-  return dashboardLink.value
+  return getAccountLandingPath(authStore.user, redirectTarget.value)
 }
 
 const clearCloseTimer = () => {

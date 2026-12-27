@@ -1,6 +1,157 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import venueImg from '~/assets/images/venuess12.png'
+
+const config = useRuntimeConfig()
+const API_BASE = computed(() =>
+  String(config.public.apiBase || 'https://combolojo.etsgood.com/api').replace(/\/+$/, '')
+)
+const ORIGIN_BASE = computed(() => API_BASE.value.replace(/\/api\/?$/, ''))
+
+/* =========================================================
+   FETCH REAL DATABASE DATA (VENUES & OPTIONAL ABOUT STATS)
+========================================================= */
+const { data: rawVenues, pending: venuesPending } = await useAsyncData(
+  'combolojo-venues',
+  () => $fetch(`${API_BASE.value}/venues`),
+  {
+    lazy: true,
+    getCachedData: (key) => useNuxtData(key).data.value ?? undefined,
+    default: () => null,
+  }
+)
+
+const { data: rawAboutStats } = await useAsyncData(
+  'combolojo-about-stats',
+  () => $fetch(`${API_BASE.value}/public/about`).catch(() => null),
+  {
+    lazy: true,
+    default: () => null,
+  }
+)
+
+function isApprovedVenue(venue: any): boolean {
+  const status = String(venue?.status || '').toLowerCase()
+  if (status === 'pending' || status === 'rejected' || status === 'declined') {
+    return false
+  }
+  if (status === 'approved' || status === 'active') {
+    return true
+  }
+  return venue?.is_active === true || venue?.is_active === 1 || venue?.is_active === '1'
+}
+
+const venuesList = computed<any[]>(() => {
+  if (!rawVenues.value) return []
+  const raw = rawVenues.value as any
+  const list = Array.isArray(raw)
+    ? raw
+    : Array.isArray(raw.data)
+      ? raw.data
+      : Array.isArray(raw.venues)
+        ? raw.venues
+        : Array.isArray(raw.data?.data)
+          ? raw.data.data
+          : []
+
+  return list.filter(isApprovedVenue)
+})
+
+function formatSportArray(data: any): string[] {
+  if (!data) return []
+  if (Array.isArray(data)) return data.filter(Boolean).map((s) => String(s).trim())
+  try {
+    const parsed = JSON.parse(data)
+    if (Array.isArray(parsed)) return parsed.filter(Boolean).map((s) => String(s).trim())
+    return parsed ? [String(parsed).trim()] : []
+  } catch {
+    return String(data).split(',').map((s) => s.trim()).filter(Boolean)
+  }
+}
+
+function getVenueImage(venue: any): string {
+  if (!venue) return venueImg
+  const image = venue.image_full_url || venue.image_url || venue.image
+  if (!image) return venueImg
+  if (String(image).startsWith('http') || String(image).startsWith('data:')) {
+    return String(image)
+  }
+  return `${ORIGIN_BASE.value}/storage/${String(image).replace(/^\/+/, '')}`
+}
+
+function onImageError(event: Event) {
+  const target = event.target as HTMLImageElement
+  if (target && target.src !== venueImg) {
+    target.src = venueImg
+  }
+}
+
+function getVenueSubCity(venue: any): string {
+  return (
+    venue?.sub_city ||
+    venue?.subcity ||
+    venue?.sub_city_name ||
+    venue?.subCity ||
+    venue?.subCityName ||
+    ''
+  )
+}
+
+function getVenueLocation(venue: any): string {
+  const parts = [venue?.location, getVenueSubCity(venue), venue?.city]
+    .map((v) => String(v || '').trim())
+    .filter(Boolean)
+  return [...new Set(parts)].join(' • ') || 'Addis Ababa'
+}
+
+function getPartnerName(venue: any): string {
+  return (
+    venue?.partner?.business_name ||
+    venue?.partner?.name ||
+    venue?.owner?.name ||
+    venue?.user?.name ||
+    venue?.partner_name ||
+    ''
+  )
+}
+
+function formatPrice(venue: any): string {
+  const raw = venue?.price_per_hour ?? venue?.price ?? venue?.hourly_rate
+  if (raw === null || raw === undefined || raw === '') return '500'
+  const num = Number(raw)
+  return Number.isFinite(num) ? num.toLocaleString() : String(raw)
+}
+
+const featuredVenue = computed(() => venuesList.value[0] || null)
+const featuredPartnerVenues = computed(() => venuesList.value.slice(0, 6))
+
+const uniqueCities = computed(() => {
+  const set = new Set<string>()
+  venuesList.value.forEach((v) => {
+    const city = String(v?.city || '').trim()
+    if (city) set.add(city)
+  })
+  return Array.from(set)
+})
+
+const uniqueSports = computed(() => {
+  const set = new Set<string>()
+  venuesList.value.forEach((v) => {
+    formatSportArray(v?.sport_types || v?.sport_type || v?.sport).forEach((s) => set.add(s))
+  })
+  return Array.from(set)
+})
+
+const uniquePartnersCount = computed(() => {
+  const about = (rawAboutStats.value as any)?.data ?? rawAboutStats.value
+  if (typeof about?.partners_count === 'number') return about.partners_count
+  const partnerKeys = new Set<string>()
+  venuesList.value.forEach((v) => {
+    const key = String(v?.user_id || v?.partner_id || v?.owner_id || getPartnerName(v) || v?.id || '')
+    if (key) partnerKeys.add(key)
+  })
+  return partnerKeys.size
+})
 
 /* =========================================================
    PAGE SEO
@@ -17,38 +168,64 @@ useHead({
 })
 
 /* =========================================================
-   STATS
+   STATS (LIVE FROM DATABASE)
 ========================================================= */
-const stats = [
-  {
-    id: 1,
-    value: '10K+',
-    label: 'Active Players',
-    description: 'Sports lovers nationwide',
-    icon: 'lucide:users',
-  },
-  {
-    id: 2,
-    value: '150+',
-    label: 'Partner Venues',
-    description: 'Verified sports facilities',
-    icon: 'lucide:building-2',
-  },
-  {
-    id: 3,
-    value: '10+',
-    label: 'Cities Covered',
-    description: 'Growing across Ethiopia',
-    icon: 'lucide:map-pin',
-  },
-  {
-    id: 4,
-    value: '25K+',
-    label: 'Games Hosted',
-    description: 'Successful matches played',
-    icon: 'lucide:trophy',
-  },
-]
+const stats = computed(() => {
+  const about = (rawAboutStats.value as any)?.data ?? rawAboutStats.value
+  const venuesCount = about?.venues_count ?? venuesList.value.length
+  const citiesCount = about?.cities_count ?? uniqueCities.value.length
+  const sportsCount = about?.sports_count ?? uniqueSports.value.length
+  const playersOrPartners =
+    typeof about?.players_count === 'number'
+      ? {
+          value: about.players_count.toLocaleString(),
+          label: 'Active Players',
+          description: 'Registered sports lovers',
+          icon: 'lucide:users',
+        }
+      : {
+          value: venuesPending.value && !uniquePartnersCount.value ? '...' : String(uniquePartnersCount.value),
+          label: 'Venue Partners',
+          description: 'Verified facility owners',
+          icon: 'lucide:handshake',
+        }
+
+  return [
+    {
+      id: 1,
+      ...playersOrPartners,
+    },
+    {
+      id: 2,
+      value: venuesPending.value && !venuesCount ? '...' : String(venuesCount),
+      label: 'Partner Venues',
+      description: 'Live approved facilities',
+      icon: 'lucide:building-2',
+    },
+    {
+      id: 3,
+      value: venuesPending.value && !citiesCount ? '...' : String(citiesCount),
+      label: 'Cities Covered',
+      description: 'Across Ethiopia',
+      icon: 'lucide:map-pin',
+    },
+    {
+      id: 4,
+      value:
+        typeof about?.bookings_count === 'number'
+          ? about.bookings_count.toLocaleString()
+          : venuesPending.value && !sportsCount
+            ? '...'
+            : String(sportsCount),
+      label: typeof about?.bookings_count === 'number' ? 'Games Hosted' : 'Sport Categories',
+      description:
+        typeof about?.bookings_count === 'number'
+          ? 'Successful matches played'
+          : 'Available across venues',
+      icon: 'lucide:trophy',
+    },
+  ]
+})
 
 /* =========================================================
    ACTIVE TAB
@@ -209,19 +386,34 @@ const reviews = [
 ]
 
 /* =========================================================
-   LOCATIONS
+   LOCATIONS (LIVE FROM DATABASE VENUES)
 ========================================================= */
-const subCities = [
-  { name: 'Bole', region: 'Addis Ababa' },
-  { name: 'Yeka', region: 'Addis Ababa' },
-  { name: 'Nifas Silk', region: 'Addis Ababa' },
-  { name: 'Arada', region: 'Addis Ababa' },
-  { name: 'Kirkos', region: 'Addis Ababa' },
-  { name: 'Gullele', region: 'Addis Ababa' },
-  { name: 'Lideta', region: 'Addis Ababa' },
-  { name: 'Hawassa', region: 'Sidama' },
-  { name: 'Bahir Dar', region: 'Amhara' },
-]
+const subCities = computed(() => {
+  const hubMap = new Map<string, { name: string; region: string; count: number }>()
+
+  venuesList.value.forEach((venue) => {
+    const subCity = String(getVenueSubCity(venue) || '').trim()
+    const city = String(venue?.city || 'Addis Ababa').trim()
+    const name = subCity || city
+    if (!name) return
+
+    const key = `${name.toLowerCase()}::${city.toLowerCase()}`
+    const existing = hubMap.get(key)
+    if (existing) {
+      existing.count += 1
+    } else {
+      hubMap.set(key, {
+        name,
+        region: subCity ? city : 'Ethiopia',
+        count: 1,
+      })
+    }
+  })
+
+  return Array.from(hubMap.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 9)
+})
 
 /* =========================================================
    FAQ
@@ -268,7 +460,7 @@ function registerVenue() {
     <!-- =====================================================
          1. HERO SECTION (WITH MOBILE MOCKUP & IMAGE)
     ====================================================== -->
-    <section class="about-hero relative flex min-h-[660px] items-center overflow-hidden bg-[#04140d] pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28">
+    <section class="about-hero relative flex min-h-[660px] items-center overflow-hidden bg-[#04140d] pt-40 pb-20 sm:pt-44 sm:pb-24 lg:pt-48 lg:pb-28">
       <!-- Background Image -->
       <img
         :src="venueImg"
@@ -367,20 +559,29 @@ function registerVenue() {
                 <p class="mt-0.5 text-sm font-black">Plan your next game</p>
               </div>
               <div class="relative">
-                <img :src="venueImg" alt="Sports venue selected for booking" class="h-28 w-full object-cover" />
+                <img
+                  :src="getVenueImage(featuredVenue)"
+                  :alt="featuredVenue?.name || 'Sports venue selected for booking'"
+                  class="h-28 w-full object-cover"
+                  @error="onImageError"
+                />
                 <span class="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#050b09]/85 px-2.5 py-1 text-[8px] font-black text-lime-300 backdrop-blur">
                   <Icon name="lucide:star" class="h-2.5 w-2.5 fill-lime-300 text-lime-300" />
-                  4.9 · Addis Ababa
+                  {{ featuredVenue?.rating || '4.9' }} · {{ featuredVenue?.city || 'Addis Ababa' }}
                 </span>
               </div>
               <div class="space-y-3 bg-[#08130f] p-3">
                 <div class="rounded-xl border border-white/10 bg-[#14291f] p-3">
                   <div class="flex items-center justify-between gap-2">
-                    <div>
-                      <p class="text-[10px] font-black text-white">Choose a date</p>
-                      <p class="mt-0.5 text-[8px] text-slate-400">Select your game day</p>
+                    <div class="min-w-0">
+                      <p class="truncate text-[10px] font-black text-white">
+                        {{ featuredVenue?.name || 'Choose a date' }}
+                      </p>
+                      <p class="mt-0.5 truncate text-[8px] text-slate-400">
+                        {{ featuredVenue ? getVenueLocation(featuredVenue) : 'Select your game day' }}
+                      </p>
                     </div>
-                    <Icon name="lucide:calendar" class="h-3.5 w-3.5 text-lime-300" />
+                    <Icon name="lucide:calendar" class="h-3.5 w-3.5 shrink-0 text-lime-300" />
                   </div>
                   <div class="mt-2.5 grid grid-cols-4 gap-1.5">
                     <span class="rounded-lg border border-white/10 bg-[#0c1711] py-2 text-center text-[8px] text-slate-300">10</span>
@@ -392,7 +593,7 @@ function registerVenue() {
                 <div>
                   <div class="flex items-center justify-between">
                     <p class="text-[10px] font-black text-white">Available time</p>
-                    <span class="text-[8px] text-slate-400">ETB 500 / hour</span>
+                    <span class="text-[8px] text-slate-400">ETB {{ formatPrice(featuredVenue) }} / hour</span>
                   </div>
                   <div class="mt-2 grid grid-cols-2 gap-1.5">
                     <span class="rounded-lg border border-white/10 bg-[#142019] px-2 py-2 text-center text-[8px] text-slate-300">09:00 AM</span>
@@ -402,7 +603,7 @@ function registerVenue() {
                 <div class="flex items-center justify-between border-t border-white/10 pt-3">
                   <div>
                     <p class="text-[8px] text-slate-400">Booking total</p>
-                    <p class="text-xs font-black text-lime-300">ETB 500</p>
+                    <p class="text-xs font-black text-lime-300">ETB {{ formatPrice(featuredVenue) }}</p>
                   </div>
                   <span class="rounded-lg bg-lime-400 px-3 py-2 text-[8px] font-black text-[#0b1f16] shadow-sm">
                     Confirm booking
@@ -482,7 +683,7 @@ function registerVenue() {
           <div class="absolute -inset-4 rounded-[2rem] bg-emerald-500/10 blur-2xl" />
           <div class="about-image-wrapper relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white p-2.5 shadow-xl">
             <div class="relative overflow-hidden rounded-[1.25rem]">
-              <img :src="venueImg" alt="Sports venue" loading="lazy" class="about-image block h-[360px] w-full object-cover" />
+              <img :src="venueImg" alt="Sports venue" loading="lazy" class="about-image block h-auto aspect-[4/3] w-full object-cover" />
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
               <div class="absolute bottom-5 left-5 right-5 rounded-xl border border-white/15 bg-slate-950/55 p-4 text-white backdrop-blur-md">
                 <div class="text-lg font-black">Find your place to play.</div>
@@ -800,21 +1001,26 @@ function registerVenue() {
       </div>
     </section>
 
+   
+
     <!-- =====================================================
-         10. POPULAR SPORTS HUBS
+         11. POPULAR SPORTS HUBS
     ====================================================== -->
-    <section class="border-y border-slate-200 bg-slate-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+    <section
+      v-if="subCities.length > 0"
+      class="border-y border-slate-200 bg-slate-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+    >
       <div class="mx-auto max-w-6xl">
         <div class="text-center">
           <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]">Explore Locations</p>
           <h2 class="mt-2 text-3xl font-black text-slate-900 sm:text-4xl">Popular Sports Hubs</h2>
-          <p class="mt-3 text-sm text-slate-500">Explore sports opportunities in different locations across Ethiopia.</p>
+          <p class="mt-3 text-sm text-slate-500">Explore active venue locations across Ethiopia.</p>
         </div>
 
         <div class="mt-10 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           <NuxtLink
             v-for="city in subCities"
-            :key="city.name"
+            :key="`${city.name}-${city.region}`"
             to="/venues"
             class="location-card group flex items-center justify-between rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md"
           >
@@ -824,7 +1030,9 @@ function registerVenue() {
               </div>
               <div>
                 <div class="text-sm font-bold text-slate-900 group-hover:text-[#16A34A]">{{ city.name }}</div>
-                <div class="text-xs text-slate-500">{{ city.region }}</div>
+                <div class="text-xs text-slate-500">
+                  {{ city.region }} · {{ city.count }} {{ city.count === 1 ? 'venue' : 'venues' }}
+                </div>
               </div>
             </div>
             <Icon name="lucide:arrow-right" class="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#16A34A]" />
@@ -965,6 +1173,18 @@ function registerVenue() {
   isolation: isolate;
 }
 
+.about-hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  content: '';
+  background-image: radial-gradient(rgba(167, 243, 208, 0.22) 0.8px, transparent 0.8px);
+  background-size: 30px 30px;
+  mask-image: linear-gradient(90deg, transparent 15%, #000 100%);
+  opacity: 0.28;
+}
+
 .hero-background {
   object-position: center center;
   transform: scale(1.01);
@@ -1009,7 +1229,7 @@ function registerVenue() {
 .review-card,
 .location-card,
 .tag-card {
-  will-change: transform;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .about-image-wrapper {

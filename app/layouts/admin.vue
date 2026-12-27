@@ -62,14 +62,7 @@
   
 
         <!-- Notifications -->
-        <button
-          type="button"
-          class="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-          title="Notifications"
-        >
-          <Icon name="lucide:bell" class="h-5 w-5" />
-          <span class="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-white bg-red-500 dark:border-[#0d1421]"></span>
-        </button>
+        <NotificationBell />
 
         <!-- Profile -->
         <div ref="dropdownRef" class="relative">
@@ -81,7 +74,7 @@
             <!-- Avatar -->
             <div class="relative h-9 w-9 shrink-0 sm:h-10 sm:w-10">
               <img
-                v-if="userAvatar"
+                v-if="userAvatar && !avatarFailed"
                 :src="userAvatar"
                 alt="Admin"
                 class="h-9 w-9 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700 sm:h-10 sm:w-10"
@@ -125,7 +118,7 @@
                 <div class="flex items-center gap-3">
                   <div class="relative h-10 w-10 shrink-0">
                     <img
-                      v-if="userAvatar"
+                      v-if="userAvatar && !avatarFailed"
                       :src="userAvatar"
                       :alt="adminName"
                       class="h-10 w-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700"
@@ -484,6 +477,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { resolveAvatarUrl } from '~/composables/useUserAvatar'
 
 const route = useRoute()
 const router = useRouter()
@@ -511,18 +505,25 @@ const apiBase = computed(() => {
 /* =========================================================
    USER — Avatar URL builder
 ========================================================= */
+const avatarFailed = ref(false)
+
 const userAvatar = computed<string | null>(() => {
-  const raw = authStore.user?.avatar || (authStore.user as any)?.avatar_url
-  if (!raw) return null
-  if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('data:')) {
-    return raw
-  }
-  return `${apiBase.value}/storage/${raw.replace(/^\/+/, '')}`
+  const user = authStore.user as any
+  const raw =
+    user?.avatar_url ||
+    user?.avatar ||
+    user?.profile_photo_url ||
+    user?.profilePhoto ||
+    ''
+  return resolveAvatarUrl(raw, config.public.apiBase, authStore.avatarVersion)
 })
 
-const onAvatarError = (e: Event) => {
-  const img = e.target as HTMLImageElement
-  img.style.display = 'none'
+watch(userAvatar, () => {
+  avatarFailed.value = false
+})
+
+const onAvatarError = () => {
+  avatarFailed.value = true
 }
 
 const userInitials = computed(() => {
@@ -548,7 +549,9 @@ const unreadMessagesCount = useState<number>('admin-unread-messages', () => 0)
 
 const managementItems = computed(() => [
   { path: '/admin/bookings',  label: 'Bookings',      icon: 'lucide:calendar-check' },
+  { path: '/admin/schedule',  label: 'Schedule',      icon: 'lucide:clock' },
   { path: '/admin/partners',  label: 'Partners',      icon: 'lucide:handshake' },
+  { path: '/admin/partner-verification-settings', label: 'Partner Verification', icon: 'lucide:shield-check' },
   { path: '/admin/users',     label: 'Users',         icon: 'lucide:users' },
   {
     path: '/admin/messages',

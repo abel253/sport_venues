@@ -590,11 +590,29 @@ function toggleFaq(index: number) {
           </p>
 
           <p
-            class="mt-3 max-w-xl text-sm leading-6 text-white/65"
+            class="mt-3 max-w-xl text-sm leading-6 text-white/75"
           >
-            Browse venues on our website and complete your
-            booking through the CombolojoSPORT mobile application.
+            Book sports venues using either method: reserve instantly on our website or continue in the CombolojoSPORT mobile app.
           </p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-5 py-3 text-xs font-black text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-lime-300 sm:text-sm"
+              @click="searchVenues"
+            >
+              <span>🌐</span>
+              <span>Book on Website</span>
+            </button>
+
+            <NuxtLink
+              to="/download-app"
+              class="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-black/35 px-5 py-3 text-xs font-black text-white backdrop-blur-md transition hover:bg-white/15 sm:text-sm"
+            >
+              <span>📱</span>
+              <span>Book on App</span>
+            </NuxtLink>
+          </div>
 
 
           <!-- SEARCH -->
@@ -1386,30 +1404,29 @@ function toggleFaq(index: number) {
             >
 
               <NuxtLink
-                to="/download-app"
-                class="inline-flex items-center gap-3 rounded-xl bg-lime-400 px-6 py-3.5 text-sm font-black text-slate-950 shadow-xl transition hover:-translate-y-0.5 hover:bg-lime-300"
+                to="/venues"
+                class="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-3.5 text-sm font-black text-slate-950 shadow-xl transition hover:-translate-y-0.5 hover:bg-lime-300"
               >
-                Download the App
-                <span class="text-lg">
-                  →
-                </span>
+                <span>🌐</span>
+                <span>Book on Website</span>
+                <span class="text-lg">→</span>
               </NuxtLink>
 
               <NuxtLink
-                to="/venues"
-                class="inline-flex items-center rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-black text-white transition hover:bg-white/10"
+                to="/download-app"
+                class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-black text-white transition hover:bg-white/10"
               >
-                Explore Venues
+                <span>📱</span>
+                <span>Book on App</span>
               </NuxtLink>
 
             </div>
 
 
             <p
-              class="mt-4 text-xs text-white/40"
+              class="mt-4 text-xs text-white/55"
             >
-              Browse on the website. Complete your booking
-              in the mobile app.
+              Book sports venues directly on the website or through the CombolojoSPORT mobile app.
             </p>
 
           </div>

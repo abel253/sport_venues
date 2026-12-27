@@ -9,7 +9,7 @@ const { messages, dismiss } = useSmasher()
     <div
       aria-live="polite"
       aria-atomic="true"
-      class="pointer-events-none fixed inset-x-3 top-16 z-[130] flex flex-col gap-2 sm:inset-x-auto sm:right-5 sm:top-5 sm:w-full sm:max-w-sm"
+      class="pointer-events-none fixed inset-x-3 top-16 z-[150] flex flex-col gap-2 sm:inset-x-auto sm:right-5 sm:top-5 sm:w-full sm:max-w-sm"
     >
       <TransitionGroup
         enter-active-class="transition duration-250 ease-out"

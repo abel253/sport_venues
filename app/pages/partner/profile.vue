@@ -71,8 +71,8 @@
               <div class="relative">
                 <div class="flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-100 to-teal-100 text-3xl font-black text-emerald-700 ring-4 ring-white shadow-xl">
                   <img
-                    v-if="avatarPreview || authStore.user?.avatar"
-                    :src="avatarPreview || authStore.user?.avatar"
+                    v-if="displayAvatar && !avatarFailed"
+                    :src="displayAvatar"
                     alt="Profile"
                     class="h-full w-full object-cover"
                     @error="onAvatarError"
@@ -304,12 +304,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import {
   User, Mail, Phone, Lock, KeyRound, Upload, Trash2, X, CheckCircle,
   AlertCircle, Loader2, Save, UserCog,
 } from 'lucide-vue-next'
 import { useAuthStore } from '~/stores/auth'
+import { resolveAvatarUrl } from '~/composables/useUserAvatar'
 
 /* ═══════════════════════════════════════════
    PAGE META — ሁሉም role ይጠቀምበታል
@@ -400,8 +401,22 @@ const formatDate = (value?: string) => {
 
 const fileName = computed(() => selectedFile.value?.name || '')
 
-const onAvatarError = (e: Event) => {
-  (e.target as HTMLImageElement).style.display = 'none'
+const avatarFailed = ref(false)
+
+const displayAvatar = computed(() =>
+  resolveAvatarUrl(
+    avatarPreview.value || authStore.user?.avatar_url || authStore.user?.avatar,
+    config.public.apiBase,
+    avatarPreview.value ? 0 : authStore.avatarVersion
+  )
+)
+
+watch(displayAvatar, () => {
+  avatarFailed.value = false
+})
+
+const onAvatarError = () => {
+  avatarFailed.value = true
 }
 
 /* ═══════════════════════════════════════════
@@ -501,7 +516,10 @@ const updateProfile = async () => {
 
     const updated = res?.user ?? res?.data ?? null
     if (updated) {
-      authStore.user = { ...authStore.user, ...updated }
+      authStore.setUser(updated, true)
+    } else {
+      await authStore.fetchUser().catch(() => {})
+      authStore.avatarVersion = Date.now()
     }
 
     statusMessage.text = 'Profile updated successfully!'

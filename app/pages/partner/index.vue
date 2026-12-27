@@ -6,6 +6,7 @@ import venueStadiumImage from '~/assets/images/venue2.jpg'
 
 definePageMeta({
   layout: 'partner',
+  middleware: 'auth',
 })
 
 const toggleSidebar = inject<() => void>('partnerSidebarToggle')

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-definePageMeta({ layout: 'partner' })
+definePageMeta({ layout: 'partner', middleware: 'auth' })
 
 // 1. FAQ Items State
 interface FAQ {

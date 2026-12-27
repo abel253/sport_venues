@@ -601,11 +601,11 @@
                   </NuxtLink>
 
                   <NuxtLink
-                    to="/download-app"
+                    :to="`/venues/${venue.id}?book=1`"
                     class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-[#15803D] transition hover:bg-[#16A34A] hover:text-white"
-                    title="Download app to book"
+                    title="Book this venue on ComboLojo Sport"
                   >
-                    <Icon name="lucide:smartphone" class="h-3.5 w-3.5" />
+                    <Icon name="lucide:calendar-check" class="h-3.5 w-3.5" />
                     <span>Book</span>
                   </NuxtLink>
                 </div>

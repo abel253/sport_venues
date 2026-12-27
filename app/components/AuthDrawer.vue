@@ -2,6 +2,15 @@
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '~/stores/auth'
 import { useSmasher } from '~/composables/useSmasher'
+import { getInternalRedirect } from '~/utils/internalRedirect'
+import {
+  getAccountLandingPath,
+  getRegistrationLandingPath,
+  isCustomerRole,
+  isPartnerRole,
+  type AccountType,
+} from '~/utils/accountRoles'
+import { authService } from '~/services/auth'
 import brandLogo from '~/assets/images/venue.jpg'
 
 interface Props {
@@ -36,6 +45,8 @@ const isForgot = computed(() => mode.value === 'forgot')
 const loading = ref(false)
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
+const selectedAccountType = ref<AccountType>('customer')
+const profilePhoto = ref<File | null>(null)
 
 const form = reactive({
   name: '',
@@ -44,6 +55,7 @@ const form = reactive({
   otp: '',
   password: '',
   confirmPassword: '',
+  businessName: '',
 })
 
 const errors = reactive({
@@ -53,17 +65,8 @@ const errors = reactive({
   otp: '',
   password: '',
   confirmPassword: '',
-})
-
-const dashboardLink = computed(() => {
-  const role = String(authStore.user?.role || '')
-    .trim()
-    .toLowerCase()
-
-  if (role === 'admin') return '/admin'
-  if (role === 'partner' || role === 'owner') return '/partner'
-
-  return '/'
+  businessName: '',
+  profilePhoto: '',
 })
 
 const activeRedirectQuery = computed(() => {
@@ -71,19 +74,25 @@ const activeRedirectQuery = computed(() => {
   return typeof route.query.redirect === 'string' ? route.query.redirect : ''
 })
 
+const isBookingRedirect = computed(() => {
+  const redirect = getInternalRedirect(activeRedirectQuery.value)
+  if (!redirect) return false
+
+  const target = new URL(redirect, 'https://combolojo.internal')
+  return /^\/venues\/[^/]+$/.test(target.pathname) &&
+    ['1', 'website'].includes(target.searchParams.get('book') || '')
+})
+
+if (route.query.accountType === 'partner' && !isBookingRedirect.value) {
+  selectedAccountType.value = 'partner'
+}
+
+watch(isBookingRedirect, (requiresCustomer) => {
+  if (requiresCustomer) selectedAccountType.value = 'customer'
+})
+
 const resolveRedirect = (): string => {
-  const redirect = activeRedirectQuery.value
-
-  // Prevent external redirects
-  if (
-    typeof redirect === 'string' &&
-    redirect.startsWith('/') &&
-    !redirect.startsWith('//')
-  ) {
-    return redirect
-  }
-
-  return dashboardLink.value
+  return getAccountLandingPath(authStore.user, activeRedirectQuery.value)
 }
 
 const validateName = () => {
@@ -187,8 +196,19 @@ const validatePassword = () => {
     return false
   }
 
-  if (!isLogin.value && form.password.length > 50) {
-    errors.password = 'Password must be less than 50 characters'
+  if (!isLogin.value && form.password.length > 72) {
+    errors.password = 'Password must be 72 characters or fewer'
+    return false
+  }
+
+  if (
+    !isLogin.value &&
+    (!/[a-z]/.test(form.password) ||
+      !/[A-Z]/.test(form.password) ||
+      !/[0-9]/.test(form.password) ||
+      !/[^A-Za-z0-9]/.test(form.password))
+  ) {
+    errors.password = 'Use uppercase and lowercase letters, a number, and a symbol'
     return false
   }
 
@@ -216,6 +236,32 @@ const validateConfirmPassword = () => {
   return true
 }
 
+const validateRegistrationDetails = () => {
+  if (!isRegister.value) return true
+
+  errors.profilePhoto =
+    profilePhoto.value &&
+    (!['image/jpeg', 'image/png', 'image/webp'].includes(profilePhoto.value.type) ||
+      profilePhoto.value.size > 5 * 1024 * 1024)
+      ? 'Profile photo must be a JPEG, PNG, or WebP image smaller than 5 MB'
+      : ''
+  errors.businessName =
+    selectedAccountType.value === 'partner' &&
+    form.businessName.trim().length > 150
+      ? 'Business name must be 150 characters or fewer'
+      : ''
+
+  return !errors.profilePhoto && !errors.businessName
+}
+
+const clearRegistrationErrors = () => {
+  errors.businessName = ''
+  errors.profilePhoto = ''
+}
+
+const selectedFile = (event: Event) =>
+  (event.target as HTMLInputElement).files?.[0] || null
+
 const handlePasswordInput = () => {
   errors.password = ''
   if (form.confirmPassword) validateConfirmPassword()
@@ -228,6 +274,7 @@ const validateAll = () => {
   const otpValid = validateOtp()
   const passwordValid = validatePassword()
   const confirmPasswordValid = validateConfirmPassword()
+  const registrationDetailsValid = validateRegistrationDetails()
 
   return (
     nameValid &&
@@ -235,7 +282,8 @@ const validateAll = () => {
     phoneValid &&
     otpValid &&
     passwordValid &&
-    confirmPasswordValid
+    confirmPasswordValid &&
+    registrationDetailsValid
   )
 }
 
@@ -246,6 +294,8 @@ const getFirstValidationError = () =>
   errors.otp ||
   errors.password ||
   errors.confirmPassword ||
+  errors.businessName ||
+  errors.profilePhoto ||
   'Please fix the highlighted fields.'
 
 const isFormValid = computed(() => {
@@ -259,8 +309,8 @@ const isFormValid = computed(() => {
       !errors.email &&
       !!form.otp.trim() &&
       !errors.otp &&
-      form.password.length >= 6 &&
-      form.password.length <= 50 &&
+      form.password.length >= 12 &&
+      form.password.length <= 72 &&
       !errors.password &&
       !!form.confirmPassword &&
       form.confirmPassword === form.password &&
@@ -285,12 +335,16 @@ const isFormValid = computed(() => {
     !errors.email &&
     !!form.phone.trim() &&
     !errors.phone &&
-    form.password.length >= 6 &&
-    form.password.length <= 50 &&
+    form.password.length >= 12 &&
+    form.password.length <= 72 &&
     !errors.password &&
     !!form.confirmPassword &&
     form.confirmPassword === form.password &&
-    !errors.confirmPassword
+    !errors.confirmPassword &&
+    !errors.profilePhoto &&
+    !errors.businessName &&
+    (selectedAccountType.value === 'customer' ||
+      form.businessName.trim().length <= 150)
   )
 })
 
@@ -301,6 +355,7 @@ const clearErrors = () => {
   errors.otp = ''
   errors.password = ''
   errors.confirmPassword = ''
+  clearRegistrationErrors()
 }
 
 const setMode = (nextMode: 'login' | 'register' | 'forgot') => {
@@ -319,12 +374,65 @@ const setMode = (nextMode: 'login' | 'register' | 'forgot') => {
 }
 
 const extractErrorMessage = (error: unknown): string => {
-  if (error instanceof Error) return error.message
-  if (typeof error === 'object' && error !== null && 'message' in error) {
-    const msg = (error as { message?: unknown }).message
-    if (typeof msg === 'string' && msg.trim()) return msg
+  if (typeof error !== 'object' || error === null) {
+    return 'Connection error. Please check the backend.'
+  }
+
+  const failure = error as {
+    message?: unknown
+    response?: {
+      data?: {
+        message?: unknown
+        errors?: Record<string, unknown>
+      }
+    }
+  }
+  const data = failure.response?.data
+  if (typeof data?.message === 'string' && data.message.trim()) {
+    return data.message
+  }
+  const validationMessage = Object.values(data?.errors || {})
+    .flatMap((messages) => Array.isArray(messages) ? messages : [messages])
+    .find((message) => typeof message === 'string' && message.trim())
+  if (typeof validationMessage === 'string') return validationMessage
+  if (typeof failure.message === 'string' && failure.message.trim()) {
+    return failure.message
   }
   return 'Connection error. Please check the backend.'
+}
+
+const applyRegistrationValidationErrors = (error: unknown) => {
+  if (typeof error !== 'object' || error === null) return
+
+  const failure = error as {
+    response?: { data?: { errors?: Record<string, unknown> } }
+    data?: { errors?: Record<string, unknown> }
+    errors?: Record<string, unknown>
+  }
+  const serverErrors =
+    failure.response?.data?.errors || failure.data?.errors || failure.errors
+  if (!serverErrors) return
+
+  const fieldMap: Record<string, keyof typeof errors> = {
+    name: 'name',
+    full_name: 'name',
+    phone: 'phone',
+    phone_number: 'phone',
+    email: 'email',
+    password: 'password',
+    password_confirmation: 'confirmPassword',
+    confirm_password: 'confirmPassword',
+    profile_photo: 'profilePhoto',
+    avatar: 'profilePhoto',
+    business_name: 'businessName',
+    organization_name: 'businessName',
+  }
+
+  for (const [field, value] of Object.entries(serverErrors)) {
+    const target = fieldMap[field.toLowerCase()]
+    const message = Array.isArray(value) ? value[0] : value
+    if (target && typeof message === 'string') errors[target] = message
+  }
 }
 
 const hideDrawer = () => {
@@ -334,6 +442,114 @@ const hideDrawer = () => {
 const closeDrawer = () => {
   hideDrawer()
   emit('close')
+}
+
+const registrationPayload = () => {
+  const payload = new FormData()
+  payload.append('name', form.name.trim())
+  payload.append('phone', form.phone.replace(/\s+/g, ''))
+  payload.append('email', form.email.trim())
+  payload.append('password', form.password)
+  payload.append('password_confirmation', form.confirmPassword)
+  payload.append('account_type', selectedAccountType.value)
+
+  if (profilePhoto.value) payload.append('profile_photo', profilePhoto.value)
+  if (selectedAccountType.value === 'partner' && form.businessName.trim()) {
+    payload.append('business_name', form.businessName.trim())
+  }
+
+  return payload
+}
+
+const handleRegistration = async () => {
+  const accountType = selectedAccountType.value
+  const response: any = await authService.register(registrationPayload())
+  const responseData = response
+  const data = responseData?.data ?? responseData
+
+  if (responseData?.success === false || data?.success === false) {
+    applyRegistrationValidationErrors(responseData)
+    if (data !== responseData) applyRegistrationValidationErrors(data)
+    throw new Error(
+      String(responseData?.message || data?.message || 'Registration failed.'),
+    )
+  }
+
+  const token = data?.token || responseData?.token
+  const user = data?.user || responseData?.user
+  const nextScreen = String(data?.next_screen || responseData?.next_screen || '')
+    .trim()
+    .toLowerCase()
+  const otpRequired =
+    Boolean(
+      data?.requires_otp ??
+        responseData?.requires_otp ??
+        data?.otp_required ??
+        responseData?.otp_required,
+    ) || ['otp', 'verify_otp', 'verification'].includes(nextScreen)
+  const emailVerified = Boolean(user?.email_verified_at || user?.email_verified)
+
+  if (token && emailVerified && !otpRequired) {
+    authStore.saveAuth(token, user || null)
+    const authenticatedUser = user?.role
+      ? user
+      : await authStore.fetchUser()
+    const roleMatchesAccountType =
+      accountType === 'partner'
+        ? isPartnerRole(authenticatedUser?.role)
+        : isCustomerRole(authenticatedUser?.role)
+
+    if (!roleMatchesAccountType) {
+      authStore.logout()
+      throw new Error('Registration did not return the selected account role.')
+    }
+
+    const destination = getRegistrationLandingPath(
+      accountType,
+      authenticatedUser,
+      accountType === 'customer' ? activeRedirectQuery.value : null,
+    )
+    smasher.success(
+      responseData?.message || 'Your account has been created successfully.',
+    )
+    emit('authenticated', destination)
+    hideDrawer()
+    setTimeout(() => router.replace(destination), 250)
+    return
+  }
+
+  authStore.tempAccountType = accountType
+  authStore.tempEmail = form.email.trim()
+  authStore.tempPhone = form.phone.trim()
+  authStore.tempName = form.name.trim()
+  authStore.tempPassword = ''
+
+  if (!otpRequired) {
+    const otpResponse = await authStore.sendOTP({
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      name: form.name.trim(),
+    })
+    if (!otpResponse?.success) {
+      throw new Error(otpResponse?.message || 'Unable to send verification code.')
+    }
+  }
+
+  const redirect =
+    accountType === 'customer'
+      ? getInternalRedirect(activeRedirectQuery.value)
+      : null
+  smasher.success(responseData?.message || 'Verification code sent.')
+  emit('authenticated', '/auth/otp')
+  hideDrawer()
+  await router.push({
+    path: '/auth/otp',
+    query: {
+      email: form.email.trim(),
+      accountType,
+      ...(redirect ? { redirect } : {}),
+    },
+  })
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
@@ -428,6 +644,9 @@ const handleSubmit = async () => {
       })
 
       if (res?.success) {
+        if (authStore.token && !authStore.user?.role) {
+          await authStore.fetchUser()
+        }
         smasher.success('Login successful!')
         const target = resolveRedirect()
         emit('authenticated', target)
@@ -442,29 +661,10 @@ const handleSubmit = async () => {
         )
       }
     } else {
-      const res = await authStore.sendOTP({
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        name: form.name.trim(),
-      })
-
-      if (res?.success) {
-        authStore.tempPassword = form.password
-        smasher.success('OTP sent successfully!')
-        emit('authenticated', '/auth/otp')
-        hideDrawer()
-
-        router.push({
-          path: '/auth/otp',
-          query: { email: form.email.trim() },
-        })
-      } else {
-        smasher.error(
-          res?.message || 'Unable to send OTP. Please try again.'
-        )
-      }
+      await handleRegistration()
     }
   } catch (error: unknown) {
+    if (isRegister.value) applyRegistrationValidationErrors(error)
     smasher.error(extractErrorMessage(error))
     console.error('Authentication error:', error)
   } finally {
@@ -591,7 +791,9 @@ const handleSubmit = async () => {
                       ? 'Reset Password'
                       : 'Forgot Password'
                     : isLogin
-                      ? 'Welcome Back'
+                      ? isBookingRedirect
+                        ? 'Customer Sign In'
+                        : 'Welcome Back'
                       : 'Create Account'
                 }}
               </h1>
@@ -602,8 +804,10 @@ const handleSubmit = async () => {
                       ? 'Enter the reset code sent to your email and choose a new password.'
                       : 'Enter your email address and we will send you a reset link or OTP.'
                     : isLogin
-                      ? 'Sign in with your email and password to continue.'
-                      : 'Register your player account and get ready to play.'
+                      ? isBookingRedirect
+                        ? 'Sign in with your Customer account to continue booking.'
+                        : 'Sign in with your email and password to continue.'
+                      : 'Choose a Customer or Venue Partner account to get started.'
                 }}
               </p>
 
@@ -616,6 +820,67 @@ const handleSubmit = async () => {
             </div>
 
             <form class="space-y-4 bg-white" novalidate @submit.prevent="handleSubmit">
+              <section
+                v-if="isRegister"
+                aria-label="Choose account type"
+                class="space-y-2"
+              >
+                <h2 class="text-xs font-bold uppercase tracking-wide text-slate-700">
+                  Choose account type
+                </h2>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    class="rounded-xl border p-3 text-left transition"
+                    :class="
+                      selectedAccountType === 'customer'
+                        ? 'border-emerald-600 bg-emerald-50 ring-1 ring-emerald-600'
+                        : 'border-slate-200 hover:border-emerald-300'
+                    "
+                    :aria-pressed="selectedAccountType === 'customer'"
+                    @click="
+                      selectedAccountType = 'customer';
+                      clearRegistrationErrors()
+                    "
+                  >
+                    <span class="block text-sm font-bold text-slate-900">
+                      Customer
+                    </span>
+                    <span class="mt-1 block text-[11px] leading-4 text-slate-600">
+                      Discover and book sports venues.
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-xl border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-50"
+                    :class="
+                      selectedAccountType === 'partner'
+                        ? 'border-emerald-600 bg-emerald-50 ring-1 ring-emerald-600'
+                        : 'border-slate-200 hover:border-emerald-300'
+                    "
+                    :disabled="isBookingRedirect"
+                    :aria-pressed="selectedAccountType === 'partner'"
+                    @click="
+                      selectedAccountType = 'partner';
+                      clearRegistrationErrors()
+                    "
+                  >
+                    <span class="block text-sm font-bold text-slate-900">
+                      Venue Partner
+                    </span>
+                    <span class="mt-1 block text-[11px] leading-4 text-slate-600">
+                      Register and manage sports facilities.
+                    </span>
+                  </button>
+                </div>
+                <p
+                  v-if="isBookingRedirect"
+                  class="text-[11px] leading-4 text-amber-700"
+                >
+                  Website bookings require a Customer account.
+                </p>
+              </section>
+
               <div v-if="isRegister">
                 <label
                   for="auth-drawer-name"
@@ -664,6 +929,51 @@ const handleSubmit = async () => {
                   {{ errors.phone }}
                 </p>
               </div>
+
+              <template v-if="isRegister">
+                <div>
+                  <label
+                    for="auth-drawer-profile-photo"
+                    class="mb-1.5 block text-xs font-semibold text-slate-700"
+                  >
+                    Profile Photo (optional)
+                  </label>
+                  <input
+                    id="auth-drawer-profile-photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="auth-drawer-input w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700"
+                    @change="profilePhoto = selectedFile($event); errors.profilePhoto = ''"
+                  />
+                  <p v-if="errors.profilePhoto" class="mt-1 text-xs text-red-600">
+                    {{ errors.profilePhoto }}
+                  </p>
+                </div>
+                <div v-if="selectedAccountType === 'partner'">
+                  <label
+                    for="auth-drawer-business-name"
+                    class="mb-1.5 block text-xs font-semibold text-slate-700"
+                  >
+                    Business / Organization Name (optional)
+                  </label>
+                  <input
+                    id="auth-drawer-business-name"
+                    v-model="form.businessName"
+                    type="text"
+                    autocomplete="organization"
+                    placeholder="Organization name"
+                    maxlength="150"
+                    :aria-invalid="!!errors.businessName"
+                    class="auth-drawer-input w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    :class="errors.businessName ? 'border-red-500' : 'border-slate-300'"
+                    @blur="validateRegistrationDetails"
+                    @input="errors.businessName = ''"
+                  />
+                  <p v-if="errors.businessName" class="mt-1 text-xs text-red-600">
+                    {{ errors.businessName }}
+                  </p>
+                </div>
+              </template>
 
               <div>
                 <label
@@ -727,8 +1037,8 @@ const handleSubmit = async () => {
                     :type="showPassword ? 'text' : 'password'"
                     :autocomplete="isLogin ? 'current-password' : 'new-password'"
                     :placeholder="isLogin ? 'Enter your password' : 'Create a password'"
-                    minlength="6"
-                    :maxlength="isLogin ? undefined : 50"
+                    :minlength="isLogin ? 6 : 12"
+                    :maxlength="isLogin ? undefined : 72"
                     :aria-invalid="!!errors.password"
                     class="auth-drawer-input w-full rounded-lg border bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                     :class="errors.password ? 'border-red-500' : 'border-slate-300'"
@@ -767,6 +1077,9 @@ const handleSubmit = async () => {
                 <p v-if="errors.password" class="mt-1 text-xs text-red-600">
                   {{ errors.password }}
                 </p>
+                <p v-else-if="isRegister || (isForgot && forgotStep === 'reset')" class="mt-1 text-xs text-slate-500">
+                  Use 12+ characters with uppercase and lowercase letters, a number, and a symbol.
+                </p>
                 <div v-if="isLogin" class="mt-2 flex justify-end">
                   <button
                     type="button"
@@ -792,8 +1105,8 @@ const handleSubmit = async () => {
                     :type="showConfirmPassword ? 'text' : 'password'"
                     autocomplete="new-password"
                     placeholder="Re-enter your password"
-                    minlength="6"
-                    maxlength="50"
+                    minlength="12"
+                    maxlength="72"
                     :aria-invalid="!!errors.confirmPassword"
                     class="auth-drawer-input w-full rounded-lg border bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                     :class="errors.confirmPassword ? 'border-red-500' : 'border-slate-300'"
@@ -874,7 +1187,7 @@ const handleSubmit = async () => {
                         : 'SEND RESET LINK / OTP'
                       : isLogin
                         ? 'SIGN IN'
-                        : 'REGISTER & GET OTP'
+                        : 'CREATE ACCOUNT'
                 }}
               </button>
             </form>

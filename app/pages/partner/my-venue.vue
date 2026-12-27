@@ -29,6 +29,7 @@ interface Venue {
   price_per_hour?: number | string
   price?: number | string
   status?: string
+  approval_status?: string
   is_active?: boolean
   capacity?: number
   image?: string
@@ -205,20 +206,30 @@ const venueSubCity = (venue: Venue): string =>
   venue.sub_city || venue.location || venue.city || '—'
 
 const statusLabel = (venue: Venue): string => {
+  const approvalStatus = String(
+    venue.approval_status || venue.status || '',
+  ).toLowerCase()
+  if (approvalStatus === 'approved') return 'Approved'
+  if (approvalStatus === 'pending') return 'Pending'
+  if (approvalStatus === 'rejected') return 'Rejected'
+  if (['changes_requested', 'needs_changes'].includes(approvalStatus)) {
+    return 'Changes Requested'
+  }
+
   if (venue.is_active === true) return 'Active'
   if (venue.is_active === false) return 'Inactive'
   const s = String(venue.status || '').toLowerCase()
   if (s === 'active') return 'Active'
-  if (s === 'pending') return 'Pending'
   if (s === 'inactive') return 'Inactive'
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Unknown'
 }
 
 const statusClass = (venue: Venue) => {
   const s = statusLabel(venue)
-  if (s === 'Active') return 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200'
+  if (s === 'Active' || s === 'Approved') return 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200'
   if (s === 'Pending') return 'bg-amber-100 text-amber-700 ring-1 ring-amber-200'
-  if (s === 'Inactive') return 'bg-red-100 text-red-700 ring-1 ring-red-200'
+  if (s === 'Inactive' || s === 'Rejected') return 'bg-red-100 text-red-700 ring-1 ring-red-200'
+  if (s === 'Changes Requested') return 'bg-orange-100 text-orange-700 ring-1 ring-orange-200'
   return 'bg-slate-100 text-slate-700 ring-1 ring-slate-200'
 }
 
@@ -635,7 +646,7 @@ onUnmounted(() => {
           </p>
           <NuxtLink
             v-if="venues.length === 0"
-            to="/partner/venues/create"
+            to="/venues/create"
             class="mt-3 inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-green-700"
           >
             <Plus :size="16" />

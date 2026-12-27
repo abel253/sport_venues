@@ -208,6 +208,7 @@ import { reactive } from 'vue'
 
 definePageMeta({
   layout: 'partner',
+  middleware: 'auth',
 })
 
 const notificationSettings = reactive([

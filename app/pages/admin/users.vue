@@ -245,11 +245,11 @@
                     <div class="relative">
                       <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-emerald-100 to-teal-100 text-xs font-black text-emerald-700 ring-2 ring-white shadow-sm">
                         <img
-                          v-if="user.avatar"
-                          :src="user.avatar"
+                          v-if="getUserAvatar(user) && !failedAvatarIds.has(user.id)"
+                          :src="getUserAvatar(user)!"
                           :alt="user.name"
                           class="h-full w-full object-cover"
-                          @error="onAvatarError"
+                          @error="onAvatarError(user.id)"
                         />
                         <span v-else>{{ initials(user.name) }}</span>
                       </div>
@@ -557,6 +557,7 @@ import {
   ExternalLink, Users as UsersIcon, Shield, Handshake,
 } from 'lucide-vue-next'
 import { useAuthStore } from '~/stores/auth'
+import { resolveAvatarUrl } from '~/composables/useUserAvatar'
 
 definePageMeta({ layout: 'admin' })
 
@@ -795,8 +796,13 @@ const formatDate = (value?: string) => {
   }).format(date)
 }
 
-const onAvatarError = (event: Event) => {
-  (event.target as HTMLImageElement).style.display = 'none'
+const failedAvatarIds = ref<Set<number>>(new Set())
+
+const getUserAvatar = (user: any) =>
+  resolveAvatarUrl(user?.avatar_url || user?.avatar, config.public.apiBase)
+
+const onAvatarError = (userId: number) => {
+  failedAvatarIds.value = new Set(failedAvatarIds.value).add(userId)
 }
 
 const toggleMenu = (id: number) => {

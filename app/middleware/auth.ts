@@ -1,4 +1,11 @@
 // middleware/auth.ts
+import {
+  getAccountLandingPath,
+  isPartnerApproved,
+  isPartnerRole,
+} from '~/utils/accountRoles'
+import { getInternalRedirect } from '~/utils/internalRedirect'
+
 export default defineNuxtRouteMiddleware(async (to, from) => {
   // ✅ SSR ላይ skip
   if (import.meta.server) return
@@ -12,7 +19,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   let token = authStore.token
 
   // ✅ 3. Token አለ ግን user ከሌለ → user ን ከ API አምጣ
-  if (token && !authStore.user) {
+  if (token && !authStore.user?.role) {
     try {
       await authStore.fetchUser?.()
     } catch {
@@ -41,11 +48,9 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   // Authenticated → don't show auth pages
   // ═══════════════════════════════════════════
   if (token && isPublicRoute && to.path !== '/') {
-    const role = String(authStore.user?.role || '').trim().toLowerCase()
-
-    if (role === 'admin') return navigateTo('/admin')
-    if (role === 'partner' || role === 'owner') return navigateTo('/partner')
-    return navigateTo('/')
+    return navigateTo(
+      getAccountLandingPath(authStore.user, getInternalRedirect(to.query.redirect)),
+    )
   }
 
   // ═══════════════════════════════════════════
@@ -68,7 +73,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   // ═══════════════════════════════════════════
   // Partner routes — partner/owner only
   // ═══════════════════════════════════════════
-  if (to.path.startsWith('/partner')) {
+  if (to.path === '/partner' || to.path.startsWith('/partner/')) {
     if (!token) {
       return navigateTo({
         path: '/auth',
@@ -76,9 +81,17 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
       })
     }
 
-    const role = String(authStore.user?.role || '').trim().toLowerCase()
-    if (!['partner', 'owner'].includes(role)) {
+    if (!isPartnerRole(authStore.user?.role)) {
       return navigateTo('/')
     }
+
+    if (!isPartnerApproved(authStore.user)) {
+      return navigateTo('/partner-verification')
+    }
+  }
+
+  if (to.path === '/partner-verification') {
+    if (!isPartnerRole(authStore.user?.role)) return navigateTo('/')
+    if (isPartnerApproved(authStore.user)) return navigateTo('/partner')
   }
 })

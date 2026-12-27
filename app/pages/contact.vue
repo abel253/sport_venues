@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import { useAuthStore } from '~/stores/auth'
 import { useSmasher } from '~/composables/useSmasher'
 
 useSeoMeta({
@@ -9,6 +10,7 @@ useSeoMeta({
 })
 
 const config = useRuntimeConfig()
+const authStore = useAuthStore()
 const smasher = useSmasher()
 
 const apiBase = String(
@@ -20,6 +22,18 @@ const form = ref({
   email: '',
   subject: '',
   message: ''
+})
+
+onMounted(() => {
+  authStore.init()
+  if (authStore.user) {
+    if (!form.value.fullName && authStore.user.name) {
+      form.value.fullName = authStore.user.name
+    }
+    if (!form.value.email && authStore.user.email) {
+      form.value.email = authStore.user.email
+    }
+  }
 })
 
 const attachment = ref<File | null>(null)
@@ -84,9 +98,14 @@ async function sendMessage() {
       data.append('attachment', attachment.value)
     }
 
+    const headers: Record<string, string> = { Accept: 'application/json' }
+    if (authStore.token) {
+      headers.Authorization = `Bearer ${authStore.token}`
+    }
+
     const res: any = await $fetch(`${apiBase}/contact`, {
       method: 'POST',
-      headers: { Accept: 'application/json' },
+      headers,
       body: data
     })
 

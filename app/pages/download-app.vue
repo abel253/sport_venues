@@ -5,9 +5,39 @@ useSeoMeta({
   description: 'Download the ComboLojoSPORT mobile app and book sports venues, join games and manage your sports activities.'
 })
 
-// Replace these with your actual published application links.
 const androidDownloadUrl = 'https://combolojo.etsgood.com/combolojo.apk'
-const iosDownloadUrl = 'https://apps.apple.com/'
+const route = useRoute()
+const config = useRuntimeConfig()
+const iosDownloadUrl = String(config.public.iosAppUrl || '').trim()
+const apiBase = String(config.public.apiBase || 'https://combolojo.etsgood.com/api').replace(/\/+$/, '')
+const selectedVenueId = computed(() =>
+  String(route.query.venue_id || route.query.venueId || '').trim()
+)
+const selectedVenueName = computed(() =>
+  String(route.query.venueName || '').trim()
+)
+
+const {
+  data: selectedVenueResponse,
+  pending: selectedVenuePending,
+  error: selectedVenueError,
+} = await useAsyncData(
+  () => `download-app-venue-${selectedVenueId.value}`,
+  () => selectedVenueId.value
+    ? $fetch(`${apiBase}/venues/${encodeURIComponent(selectedVenueId.value)}`)
+    : Promise.resolve(null),
+  { watch: [selectedVenueId], default: () => null }
+)
+
+const selectedVenue = computed<any | null>(() => {
+  const response: any = selectedVenueResponse.value
+  return response?.data?.data ?? response?.data ?? response ?? null
+})
+
+const selectedVenueLocation = computed(() => {
+  const venue = selectedVenue.value
+  return venue ? [venue.address || venue.location, venue.sub_city, venue.city].filter(Boolean).join(', ') : ''
+})
 
 const navLinks = [
   { label: 'Home', to: '/' },
@@ -91,6 +121,23 @@ const sports = [
           Official Mobile App
         </div>
 
+        <div
+          v-if="selectedVenueName || selectedVenueId"
+          style="margin-bottom: 16px; padding: 12px 16px; border-radius: 14px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #ecfdf5; font-size: 13px; line-height: 1.5;"
+        >
+          <div>
+            <strong>Continue Booking in App:</strong>
+            <span>{{ selectedVenueName || `Venue #${selectedVenueId}` }}</span>
+          </div>
+          <NuxtLink
+            v-if="selectedVenueId"
+            :to="{ path: `/venues/${encodeURIComponent(selectedVenueId)}`, query: { book: '1' } }"
+            style="display: inline-block; margin-top: 6px; color: #6ee7b7; font-weight: 700; text-decoration: underline;"
+          >
+            ← Or book {{ selectedVenueName || 'this venue' }} directly on the website
+          </NuxtLink>
+        </div>
+
         <h1>
           Your Sports<br />
           Experience<br />
@@ -102,6 +149,23 @@ const sports = [
           choose available time slots, join games and manage your sports
           activities from your phone.
         </p>
+
+        <div
+          v-if="selectedVenueId"
+          class="mt-5 max-w-xl rounded-2xl border border-white/20 bg-white/10 p-4 text-left backdrop-blur"
+          aria-live="polite"
+        >
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-200">Venue selected for your app booking</p>
+          <p v-if="selectedVenue" class="mt-1 text-base font-black text-white">{{ selectedVenue.name }}</p>
+          <p v-if="selectedVenueLocation" class="mt-1 text-sm text-emerald-50">{{ selectedVenueLocation }}</p>
+          <p v-if="selectedVenuePending" class="mt-1 text-sm text-emerald-50">Loading venue details...</p>
+          <p v-else-if="selectedVenueError || !selectedVenue" class="mt-1 text-sm text-emerald-50">
+            Venue details could not be loaded. You can still download the app and search by venue name.
+          </p>
+          <p class="mt-2 text-xs leading-5 text-emerald-100">
+            After installing, open the app and select this venue to continue. This download page keeps your selected venue ID: {{ selectedVenueId }}.
+          </p>
+        </div>
 
         <!-- FEATURES -->
         <div class="features">
@@ -129,6 +193,7 @@ const sports = [
           </a>
 
           <a
+            v-if="iosDownloadUrl"
             :href="iosDownloadUrl"
             class="download-btn ios-btn"
             target="_blank"
@@ -138,6 +203,9 @@ const sports = [
             <span>Download for iPhone</span>
             <span class="arrow">›</span>
           </a>
+          <p v-else class="self-center text-sm font-medium text-white/80">
+            iPhone download link is not configured yet.
+          </p>
         </div>
 
         <p class="download-note">

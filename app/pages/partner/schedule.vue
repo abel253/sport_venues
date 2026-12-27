@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useAuthStore } from '~/stores/auth'
+import { useSmasher } from '~/composables/useSmasher'
 
 /* ═══════════════════════════════════════════
    PAGE META
@@ -16,12 +17,13 @@ definePageMeta({
 interface Venue {
   id: number
   name: string
+  city?: string
 }
 
 interface Slot {
   id: number
   time: string
-  status: 'available' | 'booked' | 'blocked'
+  status: 'available' | 'booked' | 'blocked' | 'closed'
   price?: string
   bookedBy?: string
   phone?: string
@@ -29,27 +31,19 @@ interface Slot {
 }
 
 /* ═══════════════════════════════════════════
-   SHARED STATE — በሁሉም ገጾች ይጋራል
-   ═══════════════════════════════════════════ */
-
-// 🌐 የሜዳ ዝርዝር — አንዴ ብቻ ይመጣል
-const sharedVenues = useState<Venue[]>('partner-venues', () => [])
-const venuesLoaded = useState<boolean>('partner-venues-loaded', () => false)
-
-// 🌐 የሰዓት ዳታ — በ "venue_id|date" key ይቀመጣል
-const sharedSlots = useState<Record<string, Slot[]>>('partner-slots-cache', () => ({}))
-
-/* ═══════════════════════════════════════════
    SETUP
    ═══════════════════════════════════════════ */
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
+const smasher = useSmasher()
 
 const venues = ref<Venue[]>([])
 const selectedVenueId = ref<number | null>(null)
 const selectedDate = ref(new Date().toISOString().split('T')[0])
 const timeSlots = ref<Slot[]>([])
 const isLoading = ref(true)
+const isLoadingSlots = ref(false)
+const togglingSlotId = ref<number | null>(null)
 const errorMessage = ref('')
 
 const selectedSlot = ref<Slot | null>(null)
@@ -74,24 +68,15 @@ const getToken = (): string => {
   return ''
 }
 
-/* ═══════════════════════════════════════════
-   CACHE KEY
-   ═══════════════════════════════════════════ */
-const cacheKey = computed(() => {
-  if (!selectedVenueId.value) return ''
-  return `${selectedVenueId.value}|${selectedDate.value}`
-})
+const isClosedOrBlocked = (status?: string) =>
+  status === 'blocked' || status === 'closed'
 
 /* ═══════════════════════════════════════════
-   1️⃣ FETCH VENUES — cache-aware
+   1️⃣ FETCH VENUES / FIELDS
    ═══════════════════════════════════════════ */
-const fetchVenues = async (force = false) => {
-  // 🎯 Cache ካለ ከ cache ውሰድ
-  if (!force && venuesLoaded.value && sharedVenues.value.length > 0) {
-    venues.value = sharedVenues.value
-    selectedVenueId.value = sharedVenues.value[0]?.id ?? null
-    return
-  }
+const fetchVenues = async () => {
+  isLoading.value = true
+  errorMessage.value = ''
 
   try {
     const response = await $fetch<any>(`${apiBase.value}/my-venues`, {
@@ -107,49 +92,36 @@ const fetchVenues = async (force = false) => {
 
     venues.value = Array.isArray(loadedVenues) ? loadedVenues : []
 
-    // 🌐 ለሌሎች ገጾች አጋራ
-    sharedVenues.value = venues.value
-    venuesLoaded.value = true
-
-    if (venues.value.length > 0 && venues.value[0]?.id) {
-      selectedVenueId.value = venues.value[0].id
-    } else {
+    if (selectedVenueId.value && !venues.value.some((v) => v.id === selectedVenueId.value)) {
       selectedVenueId.value = null
-      isLoading.value = false
+      timeSlots.value = []
     }
   } catch (e: any) {
     console.error('Error fetching venues:', e)
-    errorMessage.value = e?.data?.message || 'Failed to load venues.'
+    errorMessage.value = e?.data?.message || 'Failed to load fields.'
     venues.value = []
+  } finally {
     isLoading.value = false
   }
 }
 
 /* ═══════════════════════════════════════════
-   2️⃣ FETCH SLOTS — cache-aware
+   2️⃣ FETCH SLOTS FOR SELECTED FIELD + DATE
    ═══════════════════════════════════════════ */
-const fetchSlots = async (force = false) => {
+const fetchSlots = async () => {
   if (!selectedVenueId.value) {
-    isLoading.value = false
     timeSlots.value = []
+    isLoadingSlots.value = false
     return
   }
 
-  const key = cacheKey.value
-
-  // 🎯 Cache ካለ ከ cache ውሰድ
-  if (!force && sharedSlots.value[key]) {
-    timeSlots.value = sharedSlots.value[key]
-    isLoading.value = false
-    return
-  }
-
-  isLoading.value = true
+  isLoadingSlots.value = true
   errorMessage.value = ''
+  timeSlots.value = []
 
   try {
     const response = await $fetch<any>(
-      `${apiBase.value}/my-venues/${selectedVenueId.value}/schedule?date=${selectedDate.value}`,
+      `${apiBase.value}/my-venues/${selectedVenueId.value}/schedule?date=${selectedDate.value}&field_id=${selectedVenueId.value}`,
       {
         headers: {
           Authorization: `Bearer ${getToken()}`,
@@ -162,24 +134,33 @@ const fetchSlots = async (force = false) => {
       ? response
       : (response?.slots || response?.data || [])
 
-    timeSlots.value = loadedSlots
-
-    // 🌐 በ cache ውስጥ አስቀምጥ
-    sharedSlots.value[key] = loadedSlots
+    timeSlots.value = Array.isArray(loadedSlots)
+      ? loadedSlots.map((s: any) => ({
+          ...s,
+          status: s.status === 'closed' ? 'blocked' : (s.status || 'available'),
+        }))
+      : []
   } catch (e: any) {
     console.error('Error fetching slots:', e)
     errorMessage.value = e?.data?.message || 'Failed to load schedule.'
     timeSlots.value = []
   } finally {
-    isLoading.value = false
+    isLoadingSlots.value = false
   }
 }
 
 /* ═══════════════════════════════════════════
-   3️⃣ TOGGLE SLOT
+   3️⃣ TOGGLE SLOT (PER-FIELD OPEN / CLOSED)
    ═══════════════════════════════════════════ */
 const handleSlotClick = async (slot: Slot) => {
-  if (!slot) return
+  if (!selectedVenueId.value) {
+    const msg = 'Please select a field/court first before managing its schedule.'
+    errorMessage.value = msg
+    smasher.error(msg)
+    return
+  }
+
+  if (!slot || togglingSlotId.value === slot.id) return
 
   if (slot.status === 'booked') {
     selectedSlot.value = slot
@@ -188,16 +169,12 @@ const handleSlotClick = async (slot: Slot) => {
   }
 
   const previousStatus = slot.status
-  slot.status = slot.status === 'available' ? 'blocked' : 'available'
-
-  // 🌐 የ cache ንም አዘምን
-  const key = cacheKey.value
-  if (sharedSlots.value[key]) {
-    sharedSlots.value[key] = [...timeSlots.value]
-  }
+  const nextStatus = slot.status === 'available' ? 'blocked' : 'available'
+  slot.status = nextStatus
+  togglingSlotId.value = slot.id
 
   try {
-    await $fetch(
+    const res: any = await $fetch(
       `${apiBase.value}/my-venues/${selectedVenueId.value}/schedule/toggle-block`,
       {
         method: 'POST',
@@ -207,16 +184,29 @@ const handleSlotClick = async (slot: Slot) => {
           Accept: 'application/json',
         },
         body: {
+          field_id: selectedVenueId.value,
+          venue_id: selectedVenueId.value,
           date: selectedDate.value,
           hour: slot.id,
+          time_slot: slot.time,
+          status: nextStatus === 'blocked' ? 'closed' : 'open',
         },
       }
+    )
+
+    smasher.success(
+      res?.message ||
+        `${slot.time} marked as ${nextStatus === 'blocked' ? 'CLOSED' : 'OPEN'}.`
     )
   } catch (e: any) {
     console.error('Error toggling slot:', e)
     slot.status = previousStatus
-    errorMessage.value = e?.data?.message || 'Failed to update slot.'
-    setTimeout(() => (errorMessage.value = ''), 3000)
+    const msg = e?.data?.message || 'Failed to update slot.'
+    errorMessage.value = msg
+    smasher.error(msg)
+    setTimeout(() => (errorMessage.value = ''), 3500)
+  } finally {
+    togglingSlotId.value = null
   }
 }
 
@@ -224,11 +214,11 @@ const handleSlotClick = async (slot: Slot) => {
    🔄 MANUAL REFRESH
    ═══════════════════════════════════════════ */
 const refreshData = async () => {
-  // 🌐 Cache ን አጽዳ
-  if (cacheKey.value) {
-    delete sharedSlots.value[cacheKey.value]
+  if (!selectedVenueId.value) {
+    smasher.error('Please select a field/court first.')
+    return
   }
-  await fetchSlots(true)
+  await fetchSlots()
 }
 
 /* ═══════════════════════════════════════════
@@ -237,13 +227,14 @@ const refreshData = async () => {
 onMounted(async () => {
   if (authStore?.init) authStore.init()
   await fetchVenues()
-  if (selectedVenueId.value) {
-    await fetchSlots()
-  }
 })
 
 watch([selectedVenueId, selectedDate], ([newVenue, newDate], [oldVenue, oldDate]) => {
-  if (newVenue && (newVenue !== oldVenue || newDate !== oldDate)) {
+  if (!newVenue) {
+    timeSlots.value = []
+    return
+  }
+  if (newVenue !== oldVenue || newDate !== oldDate) {
     fetchSlots()
   }
 })
@@ -251,10 +242,15 @@ watch([selectedVenueId, selectedDate], ([newVenue, newDate], [oldVenue, oldDate]
 /* ═══════════════════════════════════════════
    COMPUTED
    ═══════════════════════════════════════════ */
+const selectedVenueName = computed(
+  () => venues.value.find((v) => v.id === selectedVenueId.value)?.name || ''
+)
 const totalSlots = computed(() => timeSlots.value?.length || 0)
 const bookedSlots = computed(() => timeSlots.value?.filter((s) => s?.status === 'booked').length || 0)
 const availableSlots = computed(() => timeSlots.value?.filter((s) => s?.status === 'available').length || 0)
-const blockedSlots = computed(() => timeSlots.value?.filter((s) => s?.status === 'blocked').length || 0)
+const blockedSlots = computed(() =>
+  timeSlots.value?.filter((s) => isClosedOrBlocked(s?.status)).length || 0
+)
 
 const formattedDate = computed(() => {
   const d = new Date(selectedDate.value)
@@ -262,7 +258,7 @@ const formattedDate = computed(() => {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
   })
 })
 </script>
@@ -283,19 +279,26 @@ const formattedDate = computed(() => {
           </p>
           <h1 class="mt-1 text-3xl font-black tracking-tight text-slate-900">Daily Schedule</h1>
           <p class="mt-1 text-sm text-slate-600">
-            Manage your venue's open hours or view booked slots.
+            <span v-if="selectedVenueName">
+              Managing slots for <strong class="text-slate-900">{{ selectedVenueName }}</strong>. Click an open or closed slot to toggle availability.
+            </span>
+            <span v-else>
+              Select a field/court below to view and toggle its open/closed time slots.
+            </span>
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-          <!-- Venue Dropdown -->
+          <!-- Field/Venue Dropdown -->
           <select
             v-model="selectedVenueId"
-            :disabled="isLoading"
-            class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-50"
+            :disabled="isLoading || isLoadingSlots"
+            aria-label="Select field or venue"
+            class="rounded-xl border bg-white px-4 py-2.5 text-sm font-bold text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-50"
+            :class="!selectedVenueId ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-200'"
           >
-            <option v-if="!venues || venues.length === 0" :value="null" disabled>
-              No venues available
+            <option :value="null">
+              {{ venues.length === 0 ? 'No fields available' : '— Select a Field / Court —' }}
             </option>
             <option v-for="venue in venues" :key="venue.id" :value="venue.id">
               {{ venue.name }}
@@ -306,20 +309,20 @@ const formattedDate = computed(() => {
           <input
             v-model="selectedDate"
             type="date"
-            :disabled="isLoading"
+            :disabled="isLoading || isLoadingSlots || !selectedVenueId"
             class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-50"
           />
 
           <!-- Refresh Button -->
           <button
             type="button"
-            :disabled="isLoading || !selectedVenueId"
+            :disabled="isLoading || isLoadingSlots || !selectedVenueId"
             @click="refreshData"
-            class="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-50"
+            class="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg
               class="h-4 w-4 transition-transform"
-              :class="{ 'animate-spin': isLoading }"
+              :class="{ 'animate-spin': isLoadingSlots }"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -350,11 +353,8 @@ const formattedDate = computed(() => {
         </div>
       </Transition>
 
-      <!-- ══════════════════════════════════════════════
-           SKELETON LOADING STATE
-           ══════════════════════════════════════════════ -->
-      <template v-if="isLoading">
-        <!-- Stats Skeleton -->
+      <!-- ══════ SKELETON LOADING ══════ -->
+      <template v-if="isLoading || isLoadingSlots">
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div
             v-for="i in 4"
@@ -366,43 +366,31 @@ const formattedDate = computed(() => {
           </div>
         </div>
 
-        <!-- Slots Grid Skeleton -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <div
             v-for="i in 8"
             :key="`slot-skel-${i}`"
             class="flex h-32 animate-pulse flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-4"
           >
-            <!-- Top: Time + Badge -->
             <div class="flex items-start justify-between">
               <div class="h-5 w-16 rounded-md bg-slate-200"></div>
               <div class="h-5 w-14 rounded-md bg-slate-200"></div>
             </div>
-
-            <!-- Bottom: Content -->
-            <div class="space-y-2">
-              <div class="h-4 w-3/4 rounded bg-slate-200"></div>
-            </div>
+            <div class="h-4 w-3/4 rounded bg-slate-200"></div>
           </div>
-        </div>
-
-        <!-- Loading Indicator -->
-        <div class="flex items-center justify-center gap-3 pt-4">
-          <div class="h-5 w-5 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent"></div>
-          <p class="text-sm font-semibold text-slate-500">Loading schedule…</p>
         </div>
       </template>
 
-      <!-- ══════ NO VENUE ══════ -->
+      <!-- ══════ NO VENUES EXIST ══════ -->
       <div
-        v-else-if="!selectedVenueId"
+        v-else-if="venues.length === 0"
         class="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm"
       >
         <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-3xl">
           📭
         </div>
-        <p class="text-base font-bold text-slate-900">No venues yet</p>
-        <p class="mt-1 text-sm text-slate-500">Add a venue first to manage its daily schedule.</p>
+        <p class="text-base font-bold text-slate-900">No fields or venues yet</p>
+        <p class="mt-1 text-sm text-slate-500">Add a field/venue first to manage its daily schedule.</p>
         <NuxtLink
           to="/partner/my-venue"
           class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-emerald-700"
@@ -411,11 +399,35 @@ const formattedDate = computed(() => {
         </NuxtLink>
       </div>
 
-      <!-- ══════════════════════════════════════════════
-           MAIN CONTENT
-           ══════════════════════════════════════════════ -->
+      <!-- ══════ MANDATORY FIELD SELECTION PROMPT ══════ -->
+      <div
+        v-else-if="!selectedVenueId"
+        class="rounded-2xl border border-amber-200 bg-amber-50/70 p-10 text-center shadow-sm"
+      >
+        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-2xl">
+          🏟️
+        </div>
+        <h2 class="text-lg font-black text-slate-900">Select a Field First</h2>
+        <p class="mx-auto mt-1 max-w-md text-sm text-slate-600">
+          Every schedule is strictly scoped to a specific field/court. Choose one from the dropdown above or click a field below to load its schedule.
+        </p>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-2.5">
+          <button
+            v-for="venue in venues"
+            :key="venue.id"
+            type="button"
+            class="rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700"
+            @click="selectedVenueId = venue.id"
+          >
+            {{ venue.name }}
+          </button>
+        </div>
+      </div>
+
+      <!-- ══════ MAIN CONTENT (PER-FIELD SCHEDULE) ══════ -->
       <template v-else>
-        <!-- ══════ STATS ══════ -->
+        <!-- STATS -->
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div class="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:shadow-md">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Slots</span>
@@ -430,12 +442,12 @@ const formattedDate = computed(() => {
             <div class="mt-1 text-3xl font-black text-blue-700">{{ bookedSlots }}</div>
           </div>
           <div class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center shadow-sm transition hover:shadow-md">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-700">Blocked</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-700">Blocked / Closed</span>
             <div class="mt-1 text-3xl font-black text-rose-700">{{ blockedSlots }}</div>
           </div>
         </div>
 
-        <!-- ══════ NO SLOTS ══════ -->
+        <!-- NO SLOTS -->
         <div
           v-if="timeSlots.length === 0"
           class="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm"
@@ -445,7 +457,7 @@ const formattedDate = computed(() => {
           </div>
           <p class="text-base font-bold text-slate-900">No slots for this date</p>
           <p class="mt-1 text-sm text-slate-500">
-            This venue has no schedule configured for {{ formattedDate }}.
+            {{ selectedVenueName }} has no schedule configured for {{ formattedDate }}.
           </p>
           <NuxtLink
             to="/partner/my-venue"
@@ -455,18 +467,21 @@ const formattedDate = computed(() => {
           </NuxtLink>
         </div>
 
-        <!-- ══════ SLOTS GRID ══════ -->
+        <!-- SLOTS GRID -->
         <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <div
             v-for="slot in timeSlots"
-            :key="slot.id"
+            :key="`${selectedVenueId}-${slot.id}`"
             @click="handleSlotClick(slot)"
             class="group flex h-32 cursor-pointer flex-col justify-between rounded-2xl border-2 p-4 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
-            :class="{
-              'border-emerald-200 bg-emerald-50 hover:border-emerald-400': slot.status === 'available',
-              'border-blue-200 bg-blue-50 hover:border-blue-400': slot.status === 'booked',
-              'border-rose-200 bg-rose-50 hover:border-rose-400': slot.status === 'blocked',
-            }"
+            :class="[
+              togglingSlotId === slot.id ? 'pointer-events-none opacity-60' : '',
+              slot.status === 'available'
+                ? 'border-emerald-200 bg-emerald-50 hover:border-emerald-400'
+                : slot.status === 'booked'
+                  ? 'border-blue-200 bg-blue-50 hover:border-blue-400'
+                  : 'border-rose-200 bg-rose-50 hover:border-rose-400',
+            ]"
           >
             <div class="flex items-start justify-between">
               <span class="font-mono text-base font-bold text-slate-900">{{ slot.time }}</span>
@@ -475,7 +490,7 @@ const formattedDate = computed(() => {
                 :class="{
                   'border-emerald-300 bg-emerald-100 text-emerald-700': slot.status === 'available',
                   'border-blue-300 bg-blue-100 text-blue-700': slot.status === 'booked',
-                  'border-rose-300 bg-rose-100 text-rose-700': slot.status === 'blocked',
+                  'border-rose-300 bg-rose-100 text-rose-700': isClosedOrBlocked(slot.status),
                 }"
               >
                 {{ slot.status === 'available' ? 'Open' : slot.status === 'booked' ? 'Booked' : 'Closed' }}
@@ -494,14 +509,14 @@ const formattedDate = computed(() => {
                 v-else-if="slot.status === 'available'"
                 class="text-sm font-bold text-emerald-700"
               >
-                {{ slot.price || 'Available for booking' }}
+                {{ slot.price || 'Open — Click to close' }}
               </div>
               <div
                 v-else
                 class="flex items-center gap-1.5 text-sm font-bold text-rose-700"
               >
                 <span>🔒</span>
-                <span>Click to open</span>
+                <span>Closed — Click to open</span>
               </div>
             </div>
           </div>
@@ -532,7 +547,7 @@ const formattedDate = computed(() => {
                 </div>
                 <div>
                   <h3 class="text-sm font-bold text-slate-900">Booking Details</h3>
-                  <p class="text-xs text-slate-600">{{ selectedSlot.time }}</p>
+                  <p class="text-xs text-slate-600">{{ selectedVenueName }} · {{ selectedSlot.time }}</p>
                 </div>
               </div>
               <button

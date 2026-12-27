@@ -2,20 +2,34 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { isPartnerRole } from '~/utils/accountRoles'
 
 const router = useRouter()
 const authStore = useAuthStore()
 const authChecked = ref(false)
 
+definePageMeta({
+  middleware: 'auth',
+})
+
 // ============================================
 // AUTH CHECK
 // ============================================
 onMounted(async () => {
-  await authStore.init()
-  authChecked.value = true
-  
+  authStore.init()
+
   if (!authStore.token) {
     navigateTo(`/auth?redirect=${encodeURIComponent('/venues/create')}`)
+    return
+  }
+
+  const user = authStore.user?.role
+    ? authStore.user
+    : await authStore.fetchUser()
+  authChecked.value = true
+
+  if (!isPartnerRole(user?.role)) {
+    await router.replace('/')
     return
   }
 })
@@ -133,6 +147,14 @@ const submitVenue = async () => {
     return
   }
 
+  const user = authStore.user?.role
+    ? authStore.user
+    : await authStore.fetchUser()
+  if (!isPartnerRole(user?.role)) {
+    formError.value = 'Only partner accounts can register venues.'
+    await router.replace('/')
+    return
+  }
   if (!validateForm()) {
     const firstError = document.querySelector('[data-error]')
     if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -184,7 +206,7 @@ const submitVenue = async () => {
       // alert('✅ ' + successMessage.value)
       
       setTimeout(() => {
-        router.push('/venues')
+        router.push('/partner/my-venue')
       }, 3000)
     } else {
       formError.value = response.message || 'Failed to register venue'

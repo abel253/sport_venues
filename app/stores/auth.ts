@@ -9,7 +9,9 @@ export const useAuthStore = defineStore('auth', {
     tempPhone: '',
     tempName: '',
     tempPassword: '',
+    tempAccountType: null as 'customer' | 'partner' | null,
     googleLoading: false,
+    avatarVersion: 0,
   }),
 
   getters: {
@@ -283,6 +285,25 @@ export const useAuthStore = defineStore('auth', {
     },
 
     /* ═══════════════════════════════════════════
+       SET USER (LIVE SYNC + PERSIST)
+       ═══════════════════════════════════════════ */
+    setUser(user: any, bustAvatarCache = false) {
+      if (!user) return
+      this.user = { ...(this.user || {}), ...user }
+      if (bustAvatarCache) {
+        this.avatarVersion = Date.now()
+      }
+      if (import.meta.client) {
+        localStorage.setItem('auth_user', JSON.stringify(this.user))
+        if (this.user?.role) {
+          localStorage.setItem('userRole', this.user.role)
+          const roleState = useState('userRole')
+          roleState.value = this.user.role
+        }
+      }
+    },
+
+    /* ═══════════════════════════════════════════
        FETCH USER
        ═══════════════════════════════════════════ */
     async fetchUser() {
@@ -298,7 +319,7 @@ export const useAuthStore = defineStore('auth', {
           },
         })
 
-        const user = res?.user ?? res?.data ?? null
+        const user = res?.user ?? res?.data?.user ?? res?.data ?? null
         if (user) {
           this.user = user
           localStorage.setItem('auth_user', JSON.stringify(user))
@@ -348,7 +369,11 @@ export const useAuthStore = defineStore('auth', {
     logout() {
       this.token = null
       this.user = null
+      this.tempEmail = ''
+      this.tempPhone = ''
+      this.tempName = ''
       this.tempPassword = ''
+      this.tempAccountType = null
 
       if (import.meta.client) {
         localStorage.removeItem('auth_token')

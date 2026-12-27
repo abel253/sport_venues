@@ -3,4 +3,5 @@
     <NuxtPage />
   </NuxtLayout>
   <SmasherToast />
+  <CookieConsent />
 </template>

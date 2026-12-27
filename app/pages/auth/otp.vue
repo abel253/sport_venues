@@ -76,10 +76,24 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { getInternalRedirect } from '~/utils/internalRedirect'
+import {
+  getRegistrationLandingPath,
+  isCustomerRole,
+  isPartnerRole,
+  type AccountType,
+} from '~/utils/accountRoles'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
+const redirectTarget = computed(() => getInternalRedirect(route.query.redirect))
+const accountType = computed<AccountType>(() =>
+  route.query.accountType === 'partner' ||
+  authStore.tempAccountType === 'partner'
+    ? 'partner'
+    : 'customer',
+)
 
 const loading = ref(false)
 const resending = ref(false)
@@ -181,35 +195,52 @@ const handleVerify = async () => {
       getOTPCode.value
     )
     
-    console.log('OTP Response:', response)
-    
     if (response.success) {
-      // Store token properly
-      if (response.data?.token) {
-        authStore.token = response.data.token
+      const verifiedAccountType = accountType.value
+      const nextToken = response.data?.token || response.token
+      const responseUser = response.data?.user || response.user
+      if (nextToken) {
+        authStore.saveAuth(nextToken, responseUser || null)
       }
-      if (response.data?.user) {
-        authStore.user = response.data.user
+      const verifiedUser = responseUser?.role
+        ? responseUser
+        : await authStore.fetchUser()
+      const roleMatchesAccountType =
+        verifiedAccountType === 'partner'
+          ? isPartnerRole(verifiedUser?.role)
+          : isCustomerRole(verifiedUser?.role)
+
+      if (!roleMatchesAccountType) {
+        authStore.logout()
+        error.value = 'Verified account role does not match the selected account type.'
+        return
       }
-      
-      // Save to localStorage
-      if (response.data?.token) {
-        localStorage.setItem('auth_token', response.data.token)
-      }
-      if (response.data?.user) {
-        localStorage.setItem('auth_user', JSON.stringify(response.data.user))
-      }
-      
-      // Check next screen
+
+      authStore.tempEmail = ''
+      authStore.tempPhone = ''
+      authStore.tempName = ''
+      authStore.tempPassword = ''
+      authStore.tempAccountType = null
+
       const nextScreen = response.data?.next_screen || response.next_screen
       
       if (nextScreen === 'complete_profile') {
         await router.push({
           path: '/auth/complete-profile',
-          query: { token: authStore.token || '' }
+          query: {
+            token: authStore.token || '',
+            accountType: verifiedAccountType,
+            ...(redirectTarget.value ? { redirect: redirectTarget.value } : {}),
+          },
         })
       } else {
-        await router.push('/')
+        await router.replace(
+          getRegistrationLandingPath(
+            verifiedAccountType,
+            verifiedUser,
+            verifiedAccountType === 'customer' ? redirectTarget.value : null,
+          ),
+        )
       }
     } else {
       error.value = response.message || 'Invalid OTP. Please try again.'
@@ -282,7 +313,13 @@ onMounted(() => {
   }
   
   if (!authStore.tempEmail) {
-    router.push('/auth')
+    router.push({
+      path: '/auth',
+      query: {
+        mode: 'register',
+        ...(redirectTarget.value ? { redirect: redirectTarget.value } : {}),
+      },
+    })
     return
   }
   
@@ -294,5 +331,12 @@ onUnmounted(() => {
   if (timerInterval) clearInterval(timerInterval) 
 })
 
-const goBack = () => router.push('/auth')
+const goBack = () =>
+  router.push({
+    path: '/auth',
+    query: {
+      mode: 'register',
+      ...(redirectTarget.value ? { redirect: redirectTarget.value } : {}),
+    },
+  })
 </script>

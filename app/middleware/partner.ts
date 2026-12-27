@@ -1,14 +1,20 @@
-export default defineNuxtRouteMiddleware((to, from) => {
-  const { isAuthenticated, userRole } = useAuth()
+import { isPartnerApproved, isPartnerRole } from '~/utils/accountRoles'
 
-  // 1. Login ካላደረገ ወደ /auth ይሂድ
-  if (!isAuthenticated.value) {
-    return navigateTo('/auth')
+export default defineNuxtRouteMiddleware(async (to) => {
+  if (import.meta.server) return
+
+  const authStore = useAuthStore()
+  authStore.init()
+  if (!authStore.token) {
+    return navigateTo({ path: '/auth', query: { redirect: to.fullPath } })
   }
 
-  // 2. Partner ካልሆነ ወደ ዋናው ገጽ (Home) ይመለስ
-  if (userRole.value !== 'partner') {
-    if (to.path === '/') return
+  if (!authStore.user?.role) await authStore.fetchUser()
+  if (!isPartnerRole(authStore.user?.role)) {
     return navigateTo('/')
+  }
+
+  if (!isPartnerApproved(authStore.user)) {
+    return navigateTo('/partner-verification')
   }
 })

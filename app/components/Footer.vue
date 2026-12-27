@@ -47,7 +47,7 @@
             class="max-w-sm text-sm leading-7 text-slate-400"
           >
             Book football fields, sports venues,
-             and recreational facilities
+            and recreational facilities
             easily across Ethiopia.
           </p>
 
@@ -141,8 +141,6 @@
               </NuxtLink>
             </li>
 
-           
-
             <li>
               <NuxtLink
                 to="/justplay"
@@ -191,7 +189,6 @@
                 Contact Us
               </NuxtLink>
             </li>
-
 
           </ul>
         </div>
@@ -280,11 +277,19 @@
           </NuxtLink>
 
           <NuxtLink
-            to="/policy#privacy"
+            to="/privacy-policy"
             class="text-slate-500 transition-colors hover:text-[#94FF2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#94FF2B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
           >
             Privacy Policy
           </NuxtLink>
+
+          <button
+            type="button"
+            class="text-slate-500 transition-colors hover:text-[#94FF2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#94FF2B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
+            @click="openModal"
+          >
+            Cookie Settings
+          </button>
 
           <span
             class="font-semibold text-[#94FF2B]"
@@ -300,7 +305,9 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useCookieConsent } from '~/composables/useCookieConsent'
 
+const { openModal } = useCookieConsent()
 const email = ref('')
 
 const currentYear = computed(() => {
