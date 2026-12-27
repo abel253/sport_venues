@@ -218,16 +218,6 @@ const apiBase = computed(() => {
   return base.endsWith('/api') ? base : `${base}/api`
 })
 
-const getToken = (): string => {
-  if (authStore?.token) return String(authStore.token)
-  if (import.meta.client) {
-    const c = useCookie<string | null>('auth_token')
-    if (c.value) return c.value
-    const ls = localStorage.getItem('auth_token') || localStorage.getItem('token')
-    if (ls) return ls
-  }
-  return ''
-}
 
 const cities = computed(() =>
   [...new Set(partners.value.map(p => p.city).filter(Boolean) as string[])].sort()

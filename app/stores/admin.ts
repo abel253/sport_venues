@@ -24,14 +24,14 @@ export const useAdminStore = defineStore('admin', {
       const { $useCases } = useNuxtApp()
       await $useCases.admin!.rejectVenue(id, reason)
     },
-    async request(
+    async request<T = unknown>(
       method: HttpMethod,
       path: string,
       body?: unknown,
       query?: Record<string, unknown>,
-    ): Promise<any> {
+    ): Promise<T> {
       const { $useCases } = useNuxtApp()
-      return await $useCases.admin!.request(method, path, body, query)
+      return await $useCases.admin!.request<T>(method, path, body, query)
     },
     async downloadBlob(path: string): Promise<Blob> {
       const { $useCases } = useNuxtApp()

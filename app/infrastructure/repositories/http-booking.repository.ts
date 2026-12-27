@@ -5,7 +5,7 @@ import type { BookingStatus, PaymentStatus } from '../../domain/bookings/booking
 import type { EntityId } from '../../domain/shared/common.types'
 import type { BookingDto } from '../dto/bookings/booking.dto'
 import { toDomainBooking } from '../mappers/booking.mapper'
-import { extractListFromEnvelope } from '../mappers/pagination.mapper'
+import { extractListFromEnvelope, unwrapEnvelope } from '../mappers/pagination.mapper'
 
 export class HttpBookingRepository implements IBookingRepository {
   constructor(
@@ -14,12 +14,9 @@ export class HttpBookingRepository implements IBookingRepository {
   ) {}
 
   async create(payload: FormData | Record<string, unknown>): Promise<BookingEntity> {
-    const res = await this.http.post<{ booking?: BookingDto; data?: BookingDto } | BookingDto>(
-      '/bookings',
-      payload,
-    )
-    const raw = (res as any)?.booking ?? (res as any)?.data ?? res
-    return toDomainBooking(raw as BookingDto, this.apiBase)
+    const res = await this.http.post<unknown>('/bookings', payload)
+    const raw = unwrapEnvelope<BookingDto>(res, ['booking', 'data'])
+    return toDomainBooking((raw ?? {}) as BookingDto, this.apiBase)
   }
 
   async listMine(): Promise<BookingEntity[]> {
@@ -28,9 +25,9 @@ export class HttpBookingRepository implements IBookingRepository {
   }
 
   async getById(id: EntityId): Promise<BookingEntity | null> {
-    const res = await this.http.get<{ data?: BookingDto; booking?: BookingDto } | BookingDto>(`/bookings/${id}`)
-    const raw = (res as any)?.booking ?? (res as any)?.data ?? res
-    return raw && (raw as BookingDto).id ? toDomainBooking(raw as BookingDto, this.apiBase) : null
+    const res = await this.http.get<unknown>(`/bookings/${id}`)
+    const raw = unwrapEnvelope<BookingDto>(res, ['booking', 'data'])
+    return raw && raw.id ? toDomainBooking(raw, this.apiBase) : null
   }
 
   async listAdmin(params?: Record<string, unknown>): Promise<BookingEntity[]> {
@@ -53,16 +50,16 @@ export class HttpBookingRepository implements IBookingRepository {
     return extractListFromEnvelope<Record<string, any>>(res)
   }
 
-  async getPartnerStats(): Promise<Record<string, any>> {
-    const res = await this.http.get<Record<string, any>>('/partner/bookings/stats')
-    return (res as any)?.data ?? res ?? {}
+  async getPartnerStats(): Promise<Record<string, unknown>> {
+    const res = await this.http.get<unknown>('/partner/bookings/stats')
+    return unwrapEnvelope<Record<string, unknown>>(res, ['data']) ?? {}
   }
 
   async updateAdminStatus(
     id: EntityId,
     payload: { status?: BookingStatus; paymentStatus?: PaymentStatus; specialRequests?: string },
   ): Promise<BookingEntity> {
-    const res = await this.http.put<{ booking?: BookingDto; data?: BookingDto } | BookingDto>(
+    const res = await this.http.put<unknown>(
       `/admin/bookings/${id}/status`,
       {
         ...(payload.status ? { status: payload.status } : {}),
@@ -70,8 +67,8 @@ export class HttpBookingRepository implements IBookingRepository {
         ...(payload.specialRequests !== undefined ? { special_requests: payload.specialRequests } : {}),
       },
     )
-    const raw = (res as any)?.booking ?? (res as any)?.data ?? res
-    return toDomainBooking(raw as BookingDto, this.apiBase)
+    const raw = unwrapEnvelope<BookingDto>(res, ['booking', 'data'])
+    return toDomainBooking((raw ?? {}) as BookingDto, this.apiBase)
   }
 
   async confirmAdmin(id: EntityId): Promise<void> {

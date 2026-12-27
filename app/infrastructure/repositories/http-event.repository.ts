@@ -5,7 +5,7 @@ import type { EventFilterQuery } from '../../domain/events/event.types'
 import type { EntityId } from '../../domain/shared/common.types'
 import type { EventDto } from '../dto/events/event.dto'
 import { toDomainEvent } from '../mappers/event.mapper'
-import { extractListFromEnvelope } from '../mappers/pagination.mapper'
+import { extractListFromEnvelope, unwrapEnvelope } from '../mappers/pagination.mapper'
 
 export class HttpEventRepository implements IEventRepository {
   constructor(
@@ -22,9 +22,9 @@ export class HttpEventRepository implements IEventRepository {
   }
 
   async getById(id: EntityId): Promise<SportEventEntity | null> {
-    const res = await this.http.get<{ data?: EventDto } | EventDto>(`/events/${id}`, { skipAuth: true })
-    const raw = (res as any)?.data ?? res
-    return raw && (raw as EventDto).id ? toDomainEvent(raw as EventDto, this.apiBase) : null
+    const res = await this.http.get<unknown>(`/events/${id}`, { skipAuth: true })
+    const raw = unwrapEnvelope<EventDto>(res, ['data'])
+    return raw && raw.id ? toDomainEvent(raw, this.apiBase) : null
   }
 
   async listMine(): Promise<SportEventEntity[]> {

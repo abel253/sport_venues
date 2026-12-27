@@ -745,9 +745,6 @@ import { useVenuesStore } from "~/stores/venues"
 const venuesStore = useVenuesStore()
 const config = useRuntimeConfig()
 
-const API_BASE = computed(
-  () => config.public.apiBase || 'http://127.0.0.1:8000/api'
-)
 
 /* =========================================================
    FILTER STATE

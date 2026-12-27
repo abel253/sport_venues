@@ -4,6 +4,7 @@ import type { LoginCredentials, OtpVerificationPayload } from '../../domain/auth
 import type { UserEntity } from '../../domain/auth/user.entity'
 import type { AuthResponseDto, UserDto } from '../dto/auth/auth.dto'
 import { toDomainUser } from '../mappers/auth.mapper'
+import { unwrapEnvelope } from '../mappers/pagination.mapper'
 
 export class HttpAuthRepository implements IAuthRepository {
   constructor(
@@ -68,9 +69,10 @@ export class HttpAuthRepository implements IAuthRepository {
   }
 
   async me(): Promise<UserEntity | null> {
-    const res = await this.http.get<{ data?: UserDto; user?: UserDto } | UserDto>('/auth/me')
-    const raw = (res as any)?.data?.user ?? (res as any)?.data ?? (res as any)?.user ?? res
-    return raw && (raw as UserDto).id ? toDomainUser(raw as UserDto, this.apiBase) : null
+    const res = await this.http.get<unknown>('/auth/me')
+    const dataNode = unwrapEnvelope<unknown>(res, ['data'])
+    const raw = unwrapEnvelope<UserDto>(dataNode, ['user'])
+    return raw && raw.id ? toDomainUser(raw, this.apiBase) : null
   }
 
   async updateProfile(payload: FormData | Record<string, unknown>): Promise<Record<string, any>> {

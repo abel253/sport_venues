@@ -6,6 +6,6 @@ export interface IAdminRepository {
   listPendingApprovals(): Promise<Record<string, any>[]>
   approveVenue(id: EntityId): Promise<void>
   rejectVenue(id: EntityId, reason?: string): Promise<void>
-  request(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, query?: Record<string, unknown>): Promise<any>
+  request<T = unknown>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, query?: Record<string, unknown>): Promise<T>
   downloadBlob(path: string): Promise<Blob>
 }

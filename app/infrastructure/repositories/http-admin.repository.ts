@@ -28,13 +28,13 @@ export class HttpAdminRepository implements IAdminRepository {
     await this.http.post(`/admin/approvals/${id}/reject`, reason ? { reason } : undefined)
   }
 
-  async request(
+  async request<T = unknown>(
     method: HttpMethod,
     path: string,
     body?: unknown,
     query?: Record<string, unknown>,
-  ): Promise<any> {
-    return await this.http.request(method, path, body, { query })
+  ): Promise<T> {
+    return await this.http.request<T>(method, path, body, { query })
   }
 
   async downloadBlob(path: string): Promise<Blob> {

@@ -5,7 +5,7 @@ import type { GameFilterQuery } from '../../domain/games/game.types'
 import type { EntityId } from '../../domain/shared/common.types'
 import type { GameDto } from '../dto/games/game.dto'
 import { toDomainGame } from '../mappers/game.mapper'
-import { extractListFromEnvelope } from '../mappers/pagination.mapper'
+import { extractListFromEnvelope, unwrapEnvelope } from '../mappers/pagination.mapper'
 
 export class HttpGameRepository implements IGameRepository {
   constructor(private readonly http: IHttpClient) {}
@@ -19,9 +19,9 @@ export class HttpGameRepository implements IGameRepository {
   }
 
   async getById(id: EntityId): Promise<GameEntity | null> {
-    const res = await this.http.get<{ data?: GameDto } | GameDto>(`/games/${id}`, { skipAuth: true })
-    const raw = (res as any)?.data ?? res
-    return raw && (raw as GameDto).id ? toDomainGame(raw as GameDto) : null
+    const res = await this.http.get<unknown>(`/games/${id}`, { skipAuth: true })
+    const raw = unwrapEnvelope<GameDto>(res, ['data'])
+    return raw && raw.id ? toDomainGame(raw) : null
   }
 
   async listMine(): Promise<GameEntity[]> {

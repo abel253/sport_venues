@@ -4,7 +4,7 @@ import type { VenueEntity } from '../../domain/venues/venue.entity'
 import type { AvailabilityCheckResult, IVenueRepository } from '../../domain/venues/venue.repository'
 import type { VenueFilterQuery, VenueTimeSlot } from '../../domain/venues/venue.types'
 import type { TimeSlotDto, VenueDto } from '../dto/venues/venue.dto'
-import { extractListFromEnvelope } from '../mappers/pagination.mapper'
+import { extractListFromEnvelope, unwrapEnvelope } from '../mappers/pagination.mapper'
 import { toDomainTimeSlot, toDomainVenue } from '../mappers/venue.mapper'
 
 export class HttpVenueRepository implements IVenueRepository {
@@ -27,14 +27,14 @@ export class HttpVenueRepository implements IVenueRepository {
   }
 
   async getById(id: EntityId): Promise<VenueEntity | null> {
-    const res = await this.http.get<{ data?: VenueDto } | VenueDto>(`/venues/${id}`, { skipAuth: true })
-    const raw = (res as any)?.data ?? res
-    return raw && (raw as VenueDto).id ? toDomainVenue(raw as VenueDto, this.apiBase) : null
+    const res = await this.http.get<unknown>(`/venues/${id}`, { skipAuth: true })
+    const raw = unwrapEnvelope<VenueDto>(res, ['data'])
+    return raw && raw.id ? toDomainVenue(raw, this.apiBase) : null
   }
 
   async getRawById(id: EntityId): Promise<Record<string, any> | null> {
-    const res = await this.http.get<{ data?: Record<string, any> } | Record<string, any>>(`/venues/${id}`, { skipAuth: true })
-    return ((res as any)?.data ?? res ?? null) as Record<string, any> | null
+    const res = await this.http.get<unknown>(`/venues/${id}`, { skipAuth: true })
+    return unwrapEnvelope<Record<string, any>>(res, ['data'])
   }
 
   async listMine(): Promise<VenueEntity[]> {

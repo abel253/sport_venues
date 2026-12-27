@@ -170,7 +170,6 @@ const submitVenue = async () => {
   
   try {
     const config = useRuntimeConfig()
-    const API_BASE = config.public.apiBase || 'http://127.0.0.1:8000/api'
     
     const formData = new FormData()
     formData.append('name', form.name)

@@ -51,11 +51,6 @@ const apiBase = computed(() => {
 
 const storageBase = computed(() => apiBase.value.replace(/\/api$/, ''))
 
-const getToken = () => {
-  if (authStore.token) return authStore.token
-  if (import.meta.client) return localStorage.getItem('auth_token') || ''
-  return ''
-}
 
 const messages = ref<ContactMessage[]>([])
 const loading = ref(false)

@@ -150,7 +150,6 @@ const storageBase = computed(() => {
   return base.endsWith('/api') ? base.replace(/\/api$/, '') : base
 })
 
-const getToken = () => authStore.token || useCookie('auth_token').value || ''
 
 /* ═══════════════════════════════════════════
    FETCH PARTNER'S VENUES
